@@ -76,7 +76,7 @@ Each task was committed atomically:
 1. **Task 1: Refactor Card V3 Technology Team block with tokens** - `b738e6e` (feat)
 2. **Task 2: Refactor Footer Two-Column Cards and How It Works Steps blocks with tokens** - `d95faf5` (feat)
 
-**Plan metadata:** _(pending final commit)_
+**Plan metadata:** `3557f8a` (docs: complete block tokenization plan)
 
 ## Files Created/Modified
 - `src/data/blocks/card-v3-technology-team/block.html` - Tokenized Card V3 block (navy theme defaults)
