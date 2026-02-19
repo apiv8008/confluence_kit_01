@@ -10,7 +10,11 @@ export type BlockCategory =
   | 'headers'
   | 'footers'
   | 'steps-lists'
-  | 'dividers';
+  | 'dividers'
+  | 'text'
+  | 'tables'
+  | 'metrics'
+  | 'custom';
 
 /** JSON metadata paired with each block.html */
 export interface BlockMeta {

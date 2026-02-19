@@ -1,0 +1,129 @@
+<!-- TABLE: Modern Striped Table with Header -->
+<div style="
+  --accent: #0b7d5f;
+  --accent-light: rgba(11,125,95,0.06);
+  --accent-mid: rgba(11,125,95,0.14);
+  --accent-strong: rgba(11,125,95,0.22);
+  --border: rgba(11,125,95,0.18);
+  --gradient-start: rgba(11,125,95,0.04);
+  --s-2: 8px; --s-3: 14px; --s-4: 16px; --s-5: 22px; --s-6: 28px;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --text: #1a1a1a; --text-body: #4d4d4d; --text-muted: #6b6b6b;
+  --bg: #ffffff;
+  font-family: var(--font);
+  color: var(--text);
+  border-radius: var(--r-lg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+">
+
+  <!-- Table header bar -->
+  <div style="
+    background: var(--accent);
+    padding: 16px var(--s-5);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  ">
+    <div style="
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #ffffff;
+    ">&#x1F4CB;</div>
+    <div>
+      <div style="font-weight: 800; font-size: 15px; color: #ffffff; letter-spacing: -0.1px;">Project Tracker</div>
+      <div style="font-size: 12px; color: rgba(255,255,255,0.7);">Updated Feb 2026</div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <table style="
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  ">
+    <!-- Column header -->
+    <tr style="background: var(--accent-light);">
+      <td style="padding: 12px var(--s-5); font-weight: 800; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--accent-strong);">Project</td>
+      <td style="padding: 12px var(--s-4); font-weight: 800; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--accent-strong);">Owner</td>
+      <td style="padding: 12px var(--s-4); font-weight: 800; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--accent-strong);">Status</td>
+      <td style="padding: 12px var(--s-4); font-weight: 800; color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--accent-strong);">Due Date</td>
+    </tr>
+
+    <!-- Row 1 -->
+    <tr>
+      <td style="padding: 14px var(--s-5); border-bottom: 1px solid #f0f0f0;">
+        <div style="font-weight: 700; color: var(--text);">API v2 Migration</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Backend infrastructure</div>
+      </td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0; color: var(--text-body);">Sarah Chen</td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0;">
+        <span style="display: inline-block; background: #dcfce7; color: #166534; font-weight: 700; font-size: 11px; padding: 3px 10px; border-radius: 50px; letter-spacing: 0.3px;">On Track</span>
+      </td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0; color: var(--text-body);">Mar 15</td>
+    </tr>
+
+    <!-- Row 2 (striped) -->
+    <tr style="background: #fafafa;">
+      <td style="padding: 14px var(--s-5); border-bottom: 1px solid #f0f0f0;">
+        <div style="font-weight: 700; color: var(--text);">Design System 3.0</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">UI components library</div>
+      </td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0; color: var(--text-body);">Mike Torres</td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0;">
+        <span style="display: inline-block; background: #fef9c3; color: #854d0e; font-weight: 700; font-size: 11px; padding: 3px 10px; border-radius: 50px; letter-spacing: 0.3px;">At Risk</span>
+      </td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0; color: var(--text-body);">Feb 28</td>
+    </tr>
+
+    <!-- Row 3 -->
+    <tr>
+      <td style="padding: 14px var(--s-5); border-bottom: 1px solid #f0f0f0;">
+        <div style="font-weight: 700; color: var(--text);">SSO Integration</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Authentication & security</div>
+      </td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0; color: var(--text-body);">Lisa Park</td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0;">
+        <span style="display: inline-block; background: #dcfce7; color: #166534; font-weight: 700; font-size: 11px; padding: 3px 10px; border-radius: 50px; letter-spacing: 0.3px;">On Track</span>
+      </td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0; color: var(--text-body);">Apr 1</td>
+    </tr>
+
+    <!-- Row 4 (striped) -->
+    <tr style="background: #fafafa;">
+      <td style="padding: 14px var(--s-5); border-bottom: 1px solid #f0f0f0;">
+        <div style="font-weight: 700; color: var(--text);">Mobile App Redesign</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">iOS & Android refresh</div>
+      </td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0; color: var(--text-body);">Jenna Wu</td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0;">
+        <span style="display: inline-block; background: #fee2e2; color: #991b1b; font-weight: 700; font-size: 11px; padding: 3px 10px; border-radius: 50px; letter-spacing: 0.3px;">Blocked</span>
+      </td>
+      <td style="padding: 14px var(--s-4); border-bottom: 1px solid #f0f0f0; color: var(--text-body);">Mar 30</td>
+    </tr>
+
+    <!-- Row 5 -->
+    <tr>
+      <td style="padding: 14px var(--s-5);">
+        <div style="font-weight: 700; color: var(--text);">Data Pipeline v2</div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">ETL & analytics</div>
+      </td>
+      <td style="padding: 14px var(--s-4); color: var(--text-body);">Alex Kim</td>
+      <td style="padding: 14px var(--s-4);">
+        <span style="display: inline-block; background: #dbeafe; color: #1e40af; font-weight: 700; font-size: 11px; padding: 3px 10px; border-radius: 50px; letter-spacing: 0.3px;">Complete</span>
+      </td>
+      <td style="padding: 14px var(--s-4); color: var(--text-body);">Feb 10</td>
+    </tr>
+
+  </table>
+
+</div>

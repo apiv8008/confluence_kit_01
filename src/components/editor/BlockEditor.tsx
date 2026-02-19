@@ -56,8 +56,6 @@ ${html}
     return false;
   }
 
-  // Collect candidates, then process bottom-up so inner elements are editable
-  // but outer containers are skipped (avoids nested contentEditable bugs)
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
   var candidates = [];
   var node;
@@ -77,7 +75,23 @@ ${html}
     }
   }
 
-  document.body.addEventListener('input', function() {
+  var savedRange = null;
+  document.addEventListener('selectionchange', function() {
+    var sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+      savedRange = sel.getRangeAt(0).cloneRange();
+    }
+  });
+
+  function restoreSel() {
+    if (savedRange) {
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    }
+  }
+
+  function notifyUpdate() {
     var clone = document.body.cloneNode(true);
     clone.querySelectorAll('[data-editable]').forEach(function(el) {
       el.removeAttribute('contenteditable');
@@ -86,38 +100,53 @@ ${html}
     });
     clone.querySelectorAll('script').forEach(function(s) { s.remove(); });
     window.parent.postMessage({ type: 'html-update', html: clone.innerHTML }, '*');
-  });
+  }
 
-  // Listen for format commands from parent toolbar
+  document.body.addEventListener('input', notifyUpdate);
+
   window.addEventListener('message', function(e) {
     if (e.data && e.data.type === 'format') {
       var cmd = e.data.command;
       var val = e.data.value;
-      if (cmd === 'bold') document.execCommand('bold', false);
-      else if (cmd === 'italic') document.execCommand('italic', false);
-      else if (cmd === 'underline') document.execCommand('underline', false);
+      if (cmd === 'undo') document.execCommand('undo', false);
+      else if (cmd === 'redo') document.execCommand('redo', false);
+      else if (cmd === 'bold') { restoreSel(); document.execCommand('bold', false); }
+      else if (cmd === 'italic') { restoreSel(); document.execCommand('italic', false); }
+      else if (cmd === 'underline') { restoreSel(); document.execCommand('underline', false); }
+      else if (cmd === 'strikethrough') { restoreSel(); document.execCommand('strikethrough', false); }
+      else if (cmd === 'alignLeft') { restoreSel(); document.execCommand('justifyLeft', false); }
+      else if (cmd === 'alignCenter') { restoreSel(); document.execCommand('justifyCenter', false); }
+      else if (cmd === 'alignRight') { restoreSel(); document.execCommand('justifyRight', false); }
+      else if (cmd === 'insertUnorderedList') { restoreSel(); document.execCommand('insertUnorderedList', false); }
+      else if (cmd === 'insertOrderedList') { restoreSel(); document.execCommand('insertOrderedList', false); }
+      else if (cmd === 'createLink') { restoreSel(); document.execCommand('createLink', false, val); }
+      else if (cmd === 'heading') { restoreSel(); document.execCommand('formatBlock', false, val); }
       else if (cmd === 'color') {
+        restoreSel();
         var sel = window.getSelection();
         if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
-          var range = sel.getRangeAt(0);
+          var frag = sel.getRangeAt(0).extractContents();
           var span = document.createElement('span');
           span.style.color = val;
-          range.surroundContents(span);
+          span.appendChild(frag);
+          sel.getRangeAt(0).insertNode(span);
         }
       }
       else if (cmd === 'fontSize') {
+        restoreSel();
         var sel2 = window.getSelection();
         if (sel2 && sel2.rangeCount > 0 && !sel2.isCollapsed) {
-          var range2 = sel2.getRangeAt(0);
+          var frag2 = sel2.getRangeAt(0).extractContents();
           var span2 = document.createElement('span');
           span2.style.fontSize = val;
-          range2.surroundContents(span2);
+          span2.appendChild(frag2);
+          sel2.getRangeAt(0).insertNode(span2);
         }
       }
       else if (cmd === 'insertParagraph') {
+        restoreSel();
         var sel3 = window.getSelection();
         if (sel3 && sel3.rangeCount > 0) {
-          // Insert at cursor position within the current editable area
           var range3 = sel3.getRangeAt(0);
           range3.deleteContents();
           var p = document.createElement('div');
@@ -127,7 +156,6 @@ ${html}
           p.setAttribute('contenteditable', 'true');
           p.setAttribute('data-editable', 'new');
           range3.insertNode(p);
-          // Move cursor inside the new element
           var nr = document.createRange();
           nr.selectNodeContents(p);
           sel3.removeAllRanges();
@@ -149,27 +177,100 @@ ${html}
         img.style.height = 'auto';
         img.style.borderRadius = '8px';
         img.style.margin = '12px 0';
+        restoreSel();
         var sel4 = window.getSelection();
         if (sel4 && sel4.rangeCount > 0) {
-          var range4 = sel4.getRangeAt(0);
-          range4.insertNode(img);
+          sel4.getRangeAt(0).insertNode(img);
         } else {
           document.body.appendChild(img);
         }
       }
+      else if (cmd === 'toggleFrame') {
+        if (rootEl && origFrame) {
+          if (val === 'off') {
+            rootEl.style.border = 'none';
+            rootEl.style.borderRadius = '0';
+            rootEl.style.background = 'transparent';
+            rootEl.style.boxShadow = 'none';
+          } else {
+            rootEl.style.border = origFrame.border;
+            rootEl.style.borderRadius = origFrame.borderRadius;
+            rootEl.style.background = origFrame.background;
+            rootEl.style.boxShadow = origFrame.boxShadow;
+          }
+        }
+      }
+      else if (cmd === 'deleteElement') {
+        var delEl = document.querySelector('[data-editable="' + val + '"]');
+        if (delEl) { delEl.remove(); }
+      }
+      else if (cmd === 'duplicateElement') {
+        var dupEl = document.querySelector('[data-editable="' + val + '"]');
+        if (dupEl) {
+          var clone = dupEl.cloneNode(true);
+          clone.setAttribute('data-editable', 'dup-' + Date.now());
+          dupEl.parentNode.insertBefore(clone, dupEl.nextSibling);
+        }
+      }
+      else if (cmd === 'copyElementHtml') {
+        var cpEl = document.querySelector('[data-editable="' + val + '"]');
+        if (cpEl) {
+          var cleanClone = cpEl.cloneNode(true);
+          cleanClone.removeAttribute('contenteditable');
+          cleanClone.removeAttribute('data-editable');
+          cleanClone.style.removeProperty('min-height');
+          window.parent.postMessage({ type: 'copy-element-html', html: cleanClone.outerHTML }, '*');
+        }
+      }
 
-      // After any formatting, notify parent of changes
-      setTimeout(function() {
-        var clone2 = document.body.cloneNode(true);
-        clone2.querySelectorAll('[data-editable]').forEach(function(el2) {
-          el2.removeAttribute('contenteditable');
-          el2.removeAttribute('data-editable');
-          el2.style.removeProperty('min-height');
-        });
-        clone2.querySelectorAll('script').forEach(function(s2) { s2.remove(); });
-        window.parent.postMessage({ type: 'html-update', html: clone2.innerHTML }, '*');
-      }, 50);
+      setTimeout(notifyUpdate, 50);
     }
+  });
+
+  // Store original frame styles from root element
+  var rootEl = document.body.firstElementChild;
+  var origFrame = null;
+  if (rootEl) {
+    origFrame = {
+      border: rootEl.style.border,
+      borderRadius: rootEl.style.borderRadius,
+      background: rootEl.style.background,
+      boxShadow: rootEl.style.boxShadow
+    };
+  }
+
+  // Keyboard shortcuts inside iframe
+  document.addEventListener('keydown', function(e) {
+    var ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+      e.preventDefault();
+      document.execCommand('redo', false);
+      setTimeout(notifyUpdate, 50);
+    } else if (ctrl && !e.shiftKey) {
+      if (e.key === 'z') { e.preventDefault(); document.execCommand('undo', false); setTimeout(notifyUpdate, 50); }
+      else if (e.key === 'y') { e.preventDefault(); document.execCommand('redo', false); setTimeout(notifyUpdate, 50); }
+      else if (e.key === 'b') { e.preventDefault(); document.execCommand('bold', false); setTimeout(notifyUpdate, 50); }
+      else if (e.key === 'i') { e.preventDefault(); document.execCommand('italic', false); setTimeout(notifyUpdate, 50); }
+      else if (e.key === 'u') { e.preventDefault(); document.execCommand('underline', false); setTimeout(notifyUpdate, 50); }
+    }
+  });
+
+  // Right-click context menu on editable elements
+  document.body.addEventListener('contextmenu', function(e) {
+    var target = e.target;
+    while (target && target !== document.body && !target.hasAttribute('data-editable')) {
+      target = target.parentElement;
+    }
+    if (!target || target === document.body) return;
+    e.preventDefault();
+    window.parent.postMessage({
+      type: 'element-context-menu',
+      x: e.clientX,
+      y: e.clientY,
+      elementIndex: target.getAttribute('data-editable'),
+      tagName: target.tagName,
+      textPreview: (target.textContent || '').substring(0, 40)
+    }, '*');
   });
 
   window.parent.postMessage({
@@ -187,13 +288,13 @@ export { buildEditablePreview };
 export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEditorProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [editedHtml, setEditedHtml] = useState(block.html);
-  const [editableCount, setEditableCount] = useState(-1); // -1 = loading
+  const [editableCount, setEditableCount] = useState(-1);
   const [copied, setCopied] = useState(false);
   const [iframeHeight, setIframeHeight] = useState(500);
   const [resetKey, setResetKey] = useState(0);
+  const [frameOn, setFrameOn] = useState(true);
+  const [elemMenu, setElemMenu] = useState<{ x: number; y: number; index: string; text: string } | null>(null);
 
-  // CRITICAL: srcdoc must be stable while editing — recomputing it reloads the iframe
-  // and kills contentEditable focus. Only rebuild on reset.
   const srcdocRef = useRef(buildEditablePreview(block.html, themeTokens));
 
   useEffect(() => {
@@ -209,9 +310,29 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
           setIframeHeight(Math.max(400, h));
         }
       }
+      if (e.data?.type === 'element-context-menu') {
+        const iframe = iframeRef.current;
+        if (iframe) {
+          const rect = iframe.getBoundingClientRect();
+          setElemMenu({
+            x: rect.left + e.data.x,
+            y: rect.top + e.data.y,
+            index: e.data.elementIndex,
+            text: e.data.textPreview,
+          });
+        }
+      }
+      if (e.data?.type === 'copy-element-html') {
+        copyToClipboard(e.data.html);
+      }
     }
+    function dismissMenu() { setElemMenu(null); }
     window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
+    window.addEventListener('click', dismissMenu);
+    return () => {
+      window.removeEventListener('message', handleMessage);
+      window.removeEventListener('click', dismissMenu);
+    };
   }, []);
 
   function handleIframeLoad() {
@@ -236,7 +357,7 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
     setEditedHtml(block.html);
     setEditableCount(-1);
     srcdocRef.current = buildEditablePreview(block.html, themeTokens);
-    setResetKey((k) => k + 1); // Force iframe re-mount with fresh srcdoc
+    setResetKey((k) => k + 1);
   }
 
   function sendFormat(command: string, value?: string) {
@@ -261,10 +382,42 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
         </div>
 
         {/* Toolbar */}
-        <div className="px-6 py-2 border-b border-gray-100 flex items-center gap-1 flex-shrink-0 bg-gray-50">
+        <div className="px-6 py-2 border-b border-gray-100 flex items-center gap-1 flex-shrink-0 bg-gray-50 flex-wrap">
+          <button onClick={() => sendFormat('undo')} className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Undo (Ctrl+Z)">&#8617;</button>
+          <button onClick={() => sendFormat('redo')} className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Redo (Ctrl+Y)">&#8618;</button>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
           <button onClick={() => sendFormat('bold')} className="px-2 py-1 text-xs font-bold text-gray-600 hover:bg-gray-200 rounded" title="Bold">B</button>
           <button onClick={() => sendFormat('italic')} className="px-2 py-1 text-xs italic text-gray-600 hover:bg-gray-200 rounded" title="Italic">I</button>
           <button onClick={() => sendFormat('underline')} className="px-2 py-1 text-xs underline text-gray-600 hover:bg-gray-200 rounded" title="Underline">U</button>
+          <button onClick={() => sendFormat('strikethrough')} className="px-2 py-1 text-xs line-through text-gray-600 hover:bg-gray-200 rounded" title="Strikethrough">S</button>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <button onClick={() => sendFormat('alignLeft')} className="px-1.5 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Align left">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="1" width="16" height="2"/><rect x="0" y="5" width="10" height="2"/><rect x="0" y="9" width="14" height="2"/><rect x="0" y="13" width="8" height="2"/></svg>
+          </button>
+          <button onClick={() => sendFormat('alignCenter')} className="px-1.5 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Align center">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="1" width="16" height="2"/><rect x="3" y="5" width="10" height="2"/><rect x="1" y="9" width="14" height="2"/><rect x="4" y="13" width="8" height="2"/></svg>
+          </button>
+          <button onClick={() => sendFormat('alignRight')} className="px-1.5 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Align right">
+            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><rect x="0" y="1" width="16" height="2"/><rect x="6" y="5" width="10" height="2"/><rect x="2" y="9" width="14" height="2"/><rect x="8" y="13" width="8" height="2"/></svg>
+          </button>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <button onClick={() => { const url = prompt('Enter URL:'); if (url) sendFormat('createLink', url); }} className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Insert link">Link</button>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <button onClick={() => sendFormat('insertUnorderedList')} className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Bullet list">&#8226; List</button>
+          <button onClick={() => sendFormat('insertOrderedList')} className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Numbered list">1. List</button>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <select
+            defaultValue=""
+            onChange={(e) => { if (e.target.value) sendFormat('heading', e.target.value); e.target.value = ''; }}
+            className="text-xs border border-gray-200 rounded px-1.5 py-1 text-gray-600 bg-white"
+          >
+            <option value="" disabled>Heading</option>
+            <option value="<h1>">H1</option>
+            <option value="<h2>">H2</option>
+            <option value="<h3>">H3</option>
+            <option value="<h4>">H4</option>
+            <option value="<p>">Normal</option>
+          </select>
           <div className="w-px h-4 bg-gray-300 mx-1" />
           <label className="flex items-center gap-1 text-xs text-gray-500">
             <span>Color</span>
@@ -275,7 +428,6 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
               className="w-5 h-5 border border-gray-300 rounded cursor-pointer"
             />
           </label>
-          <div className="w-px h-4 bg-gray-300 mx-1" />
           <select
             defaultValue=""
             onChange={(e) => { if (e.target.value) sendFormat('fontSize', e.target.value); e.target.value = ''; }}
@@ -301,6 +453,18 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
             title="Insert image"
           >
             + Image
+          </button>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <button
+            onClick={() => {
+              const next = !frameOn;
+              setFrameOn(next);
+              sendFormat('toggleFrame', next ? 'on' : 'off');
+            }}
+            className={`px-2 py-1 text-xs rounded font-medium ${frameOn ? 'text-gray-600 hover:bg-gray-200' : 'text-blue-600 bg-blue-50'}`}
+            title="Toggle outer frame (border, background)"
+          >
+            {frameOn ? 'Frame On' : 'Frame Off'}
           </button>
         </div>
 
@@ -335,6 +499,38 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
             </button>
           </div>
         </div>
+
+        {/* Element context menu */}
+        {elemMenu && (
+          <div
+            className="fixed z-[60] bg-white rounded-lg shadow-xl border border-gray-200 py-1 min-w-[160px]"
+            style={{ left: elemMenu.x, top: elemMenu.y }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-3 py-1.5 text-[10px] text-gray-400 font-medium uppercase tracking-wider truncate max-w-[200px]">
+              {elemMenu.text || 'Element'}
+            </div>
+            <button
+              onClick={() => { sendFormat('duplicateElement', elemMenu.index); setElemMenu(null); }}
+              className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+            >
+              Duplicate
+            </button>
+            <button
+              onClick={() => { sendFormat('copyElementHtml', elemMenu.index); setElemMenu(null); }}
+              className="w-full text-left px-3 py-1.5 text-xs text-gray-700 hover:bg-gray-100 flex items-center gap-2"
+            >
+              Copy HTML
+            </button>
+            <div className="border-t border-gray-100 my-1" />
+            <button
+              onClick={() => { sendFormat('deleteElement', elemMenu.index); setElemMenu(null); }}
+              className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2"
+            >
+              Delete
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

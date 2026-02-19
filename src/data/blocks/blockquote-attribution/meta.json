@@ -1,0 +1,13 @@
+{
+  "name": "Quote with Attribution",
+  "slug": "blockquote-attribution",
+  "category": "callouts",
+  "tags": ["quote", "blockquote", "attribution", "testimonial", "saying"],
+  "description": "Elegant blockquote with decorative quotation mark, left accent bar, and author attribution with avatar initials.",
+  "bestFor": "Testimonials, leadership quotes, team spotlights, inspirational messaging",
+  "keywords": ["quote", "blockquote", "testimonial", "attribution", "author", "saying"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Flex layout and inline styles work on Confluence Server 7.x+.",
+  "usageNotes": "Replace the quote text, author name, title, and initials in the avatar circle. The decorative quote mark and divider are purely visual."
+}

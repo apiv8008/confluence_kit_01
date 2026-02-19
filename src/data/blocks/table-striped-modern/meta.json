@@ -1,0 +1,13 @@
+{
+  "name": "Modern Striped Table",
+  "slug": "table-striped-modern",
+  "category": "tables",
+  "tags": ["table", "striped", "tracker", "project", "status", "data"],
+  "description": "Professional striped table with colored header bar, status badges, two-line project cells, and alternating row backgrounds.",
+  "bestFor": "Project trackers, task lists, team assignments, sprint planning, status reports",
+  "keywords": ["table", "striped", "tracker", "project", "status", "data", "grid", "spreadsheet"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "HTML tables render well on Confluence. Status badges use inline styles for color.",
+  "usageNotes": "Edit project names, owners, dates, and status badges. Status badge colors: green (#dcfce7/#166534) for on-track, yellow (#fef9c3/#854d0e) for at-risk, red (#fee2e2/#991b1b) for blocked, blue (#dbeafe/#1e40af) for complete."
+}

@@ -1,0 +1,129 @@
+<!-- CARDS: Team Profile Cards -->
+<div style="
+  --accent: #0b7d5f;
+  --accent-light: rgba(11,125,95,0.06);
+  --accent-mid: rgba(11,125,95,0.14);
+  --accent-strong: rgba(11,125,95,0.22);
+  --border: rgba(11,125,95,0.18);
+  --gradient-start: rgba(11,125,95,0.04);
+  --s-2: 8px; --s-3: 14px; --s-4: 16px; --s-5: 22px; --s-6: 28px;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --text: #1a1a1a; --text-body: #4d4d4d; --text-muted: #6b6b6b;
+  --bg: #ffffff;
+  font-family: var(--font);
+  color: var(--text);
+">
+
+  <!-- Section header -->
+  <div style="text-align: center; margin-bottom: 24px;">
+    <div style="
+      width: 40px; height: 3px; background: var(--accent);
+      border-radius: 2px; margin: 0 auto 14px;
+    "></div>
+    <div style="
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--accent); margin-bottom: 6px;
+    ">Our Team</div>
+    <div style="
+      font-weight: 900; font-size: 22px; letter-spacing: -0.3px; color: var(--text);
+    ">Meet the Squad</div>
+  </div>
+
+  <!-- Card row -->
+  <div style="
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+  ">
+
+    <!-- Card 1 -->
+    <div style="
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      text-align: center;
+    ">
+      <!-- Top accent -->
+      <div style="height: 6px; background: linear-gradient(90deg, var(--accent), #3b82f6);"></div>
+      <div style="padding: 24px 18px 20px;">
+        <!-- Avatar -->
+        <div style="
+          width: 56px; height: 56px; border-radius: 50%;
+          background: linear-gradient(135deg, #818cf8, #6366f1);
+          color: #fff; display: flex; align-items: center; justify-content: center;
+          font-weight: 800; font-size: 20px; margin: 0 auto 14px;
+          border: 3px solid #e0e7ff;
+        ">SC</div>
+        <div style="font-weight: 800; font-size: 15px; color: var(--text); margin-bottom: 2px;">Sarah Chen</div>
+        <div style="font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 10px;">Tech Lead</div>
+        <div style="font-size: 13px; line-height: 1.55; color: var(--text-muted);">Leads frontend architecture and mentors junior engineers. 8 years of experience in React &amp; TypeScript.</div>
+        <!-- Tags -->
+        <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px;">
+          <span style="background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 50px; border: 1px solid var(--accent-strong);">React</span>
+          <span style="background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 50px; border: 1px solid var(--accent-strong);">TypeScript</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div style="
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      text-align: center;
+    ">
+      <div style="height: 6px; background: linear-gradient(90deg, #f59e0b, #ef4444);"></div>
+      <div style="padding: 24px 18px 20px;">
+        <div style="
+          width: 56px; height: 56px; border-radius: 50%;
+          background: linear-gradient(135deg, #fb923c, #f59e0b);
+          color: #fff; display: flex; align-items: center; justify-content: center;
+          font-weight: 800; font-size: 20px; margin: 0 auto 14px;
+          border: 3px solid #fef3c7;
+        ">MT</div>
+        <div style="font-weight: 800; font-size: 15px; color: var(--text); margin-bottom: 2px;">Mike Torres</div>
+        <div style="font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 10px;">Backend Engineer</div>
+        <div style="font-size: 13px; line-height: 1.55; color: var(--text-muted);">Owns the API layer and database architecture. Passionate about performance optimization and clean APIs.</div>
+        <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px;">
+          <span style="background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 50px; border: 1px solid var(--accent-strong);">Python</span>
+          <span style="background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 50px; border: 1px solid var(--accent-strong);">PostgreSQL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div style="
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      text-align: center;
+    ">
+      <div style="height: 6px; background: linear-gradient(90deg, #06b6d4, #22c55e);"></div>
+      <div style="padding: 24px 18px 20px;">
+        <div style="
+          width: 56px; height: 56px; border-radius: 50%;
+          background: linear-gradient(135deg, #22d3ee, #06b6d4);
+          color: #fff; display: flex; align-items: center; justify-content: center;
+          font-weight: 800; font-size: 20px; margin: 0 auto 14px;
+          border: 3px solid #cffafe;
+        ">LP</div>
+        <div style="font-weight: 800; font-size: 15px; color: var(--text); margin-bottom: 2px;">Lisa Park</div>
+        <div style="font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 10px;">DevOps Lead</div>
+        <div style="font-size: 13px; line-height: 1.55; color: var(--text-muted);">Manages CI/CD pipelines and cloud infrastructure. Automates everything that can be automated.</div>
+        <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px;">
+          <span style="background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 50px; border: 1px solid var(--accent-strong);">AWS</span>
+          <span style="background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 50px; border: 1px solid var(--accent-strong);">Kubernetes</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

@@ -1,0 +1,13 @@
+{
+  "name": "Project Timeline",
+  "slug": "timeline-vertical",
+  "category": "steps-lists",
+  "tags": ["timeline", "roadmap", "milestones", "progress", "project", "phases"],
+  "description": "Vertical timeline with milestone dots, status badges, date ranges, and descriptions. Shows completed, in-progress, and upcoming phases.",
+  "bestFor": "Project roadmaps, release timelines, sprint planning, milestone tracking",
+  "keywords": ["timeline", "roadmap", "milestones", "progress", "project", "phases", "schedule", "plan"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Uses absolute/relative positioning for the vertical line. Works on Confluence Server 7.x+.",
+  "usageNotes": "Edit milestone names, dates, descriptions, and status badges. Completed items have solid accent dots with checkmarks, in-progress has ring dot, upcoming items are grayed out."
+}

@@ -16,7 +16,7 @@ export function buildTokenCss(tokens: TokenMap): string {
  * Merges SHARED_TOKENS with the provided themeTokens (theme overrides shared).
  * Injects all tokens as CSS custom properties on :root.
  */
-export function wrapForPreview(html: string, themeTokens?: TokenMap): string {
+export function wrapForPreview(html: string, themeTokens?: TokenMap, padding = 16): string {
   const merged: TokenMap = { ...SHARED_TOKENS, ...(themeTokens ?? {}) };
   const tokenCss = buildTokenCss(merged);
 
@@ -31,7 +31,7 @@ ${tokenCss}
 }
 body {
   margin: 0;
-  padding: 16px;
+  padding: ${padding}px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   color: #1a1a1a;
 }

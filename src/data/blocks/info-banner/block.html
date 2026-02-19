@@ -1,0 +1,119 @@
+<!-- BANNER: Info/Success/Warning Banner Stack -->
+<div style="
+  --accent: #0b7d5f;
+  --accent-light: rgba(11,125,95,0.06);
+  --accent-mid: rgba(11,125,95,0.14);
+  --accent-strong: rgba(11,125,95,0.22);
+  --border: rgba(11,125,95,0.18);
+  --s-2: 8px; --s-3: 14px; --s-4: 16px; --s-5: 22px; --s-6: 28px;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 18px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --text: #1a1a1a; --text-body: #4d4d4d; --text-muted: #6b6b6b;
+  --bg: #ffffff;
+  font-family: var(--font);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+">
+
+  <!-- Success banner -->
+  <div style="
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: var(--r-md);
+    padding: 16px 20px;
+    border-left: 5px solid #22c55e;
+  ">
+    <div style="
+      width: 28px; height: 28px; min-width: 28px;
+      border-radius: 50%;
+      background: #dcfce7;
+      border: 1px solid #bbf7d0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; margin-top: 1px;
+    ">&#x2714;</div>
+    <div style="flex: 1;">
+      <div style="font-weight: 800; font-size: 14px; color: #166534; margin-bottom: 4px;">Deployment Successful</div>
+      <div style="font-size: 13px; line-height: 1.55; color: #15803d;">Version 2.4.1 has been deployed to production. All health checks passed. No rollback needed.</div>
+    </div>
+  </div>
+
+  <!-- Warning banner -->
+  <div style="
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #fffbeb;
+    border: 1px solid #fed7aa;
+    border-radius: var(--r-md);
+    padding: 16px 20px;
+    border-left: 5px solid #f59e0b;
+  ">
+    <div style="
+      width: 28px; height: 28px; min-width: 28px;
+      border-radius: 50%;
+      background: #fef3c7;
+      border: 1px solid #fed7aa;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; margin-top: 1px;
+    ">&#x26A0;</div>
+    <div style="flex: 1;">
+      <div style="font-weight: 800; font-size: 14px; color: #92400e; margin-bottom: 4px;">Maintenance Window Scheduled</div>
+      <div style="font-size: 13px; line-height: 1.55; color: #a16207;">Planned downtime on Saturday Feb 22, 2:00 AM &ndash; 4:00 AM UTC. Services may be intermittently unavailable.</div>
+    </div>
+  </div>
+
+  <!-- Info banner -->
+  <div style="
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: var(--r-md);
+    padding: 16px 20px;
+    border-left: 5px solid #3b82f6;
+  ">
+    <div style="
+      width: 28px; height: 28px; min-width: 28px;
+      border-radius: 50%;
+      background: #dbeafe;
+      border: 1px solid #bfdbfe;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; color: #2563eb; margin-top: 1px;
+    ">i</div>
+    <div style="flex: 1;">
+      <div style="font-weight: 800; font-size: 14px; color: #1e40af; margin-bottom: 4px;">New Feature Available</div>
+      <div style="font-size: 13px; line-height: 1.55; color: #2563eb;">The new bulk export feature is now available in Settings &gt; Data Management. Check the docs for usage guidelines.</div>
+    </div>
+  </div>
+
+  <!-- Error banner -->
+  <div style="
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--r-md);
+    padding: 16px 20px;
+    border-left: 5px solid #ef4444;
+  ">
+    <div style="
+      width: 28px; height: 28px; min-width: 28px;
+      border-radius: 50%;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; margin-top: 1px;
+    ">&#x2716;</div>
+    <div style="flex: 1;">
+      <div style="font-weight: 800; font-size: 14px; color: #991b1b; margin-bottom: 4px;">Critical: API Rate Limit Exceeded</div>
+      <div style="font-size: 13px; line-height: 1.55; color: #b91c1c;">The payment gateway API returned 429 errors for 12 minutes. Auto-retry resolved the issue. Investigate root cause.</div>
+    </div>
+  </div>
+
+</div>

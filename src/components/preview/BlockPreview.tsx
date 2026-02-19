@@ -7,6 +7,7 @@ interface BlockPreviewProps {
   themeTokens?: TokenMap;
   scale?: number;      // for thumbnails: 0.2-0.3; default 1
   autoHeight?: boolean; // for drawer: reads scrollHeight; default false
+  padding?: number;     // body padding in iframe; default 16
 }
 
 export function BlockPreview({
@@ -14,14 +15,15 @@ export function BlockPreview({
   themeTokens,
   scale = 1,
   autoHeight = false,
+  padding = 16,
 }: BlockPreviewProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [iframeHeight, setIframeHeight] = useState(400);
 
   // Memoize srcdoc to avoid unnecessary iframe re-renders
   const srcdoc = useMemo(
-    () => wrapForPreview(html, themeTokens),
-    [html, themeTokens]
+    () => wrapForPreview(html, themeTokens, padding),
+    [html, themeTokens, padding]
   );
 
   useEffect(() => {

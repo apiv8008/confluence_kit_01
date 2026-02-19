@@ -11,6 +11,9 @@ export const CATEGORY_LABELS: Record<string, string> = {
   headers: 'Header',
   footers: 'Footer',
   'steps-lists': 'Steps',
+  text: 'Text',
+  tables: 'Table',
+  metrics: 'Metrics',
   dividers: 'Divider',
 };
 
@@ -80,13 +83,13 @@ export function BlockCard({
           <div className="flex items-center gap-2 mt-2">
             <button
               onClick={() => onEdit(block)}
-              className="text-xs px-3 py-1.5 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium"
+              className="text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 font-medium"
             >
               Edit & Copy
             </button>
             <button
               onClick={handleCopy}
-              className="text-xs px-3 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg hover:border-gray-300 font-medium"
+              className="text-xs px-3 py-1.5 text-gray-500 rounded-lg hover:text-gray-700 hover:bg-gray-100 font-medium"
             >
               {copied ? 'Copied!' : 'Copy HTML'}
             </button>
@@ -143,13 +146,13 @@ export function BlockCard({
       <div className="px-3.5 pb-3 flex items-center gap-2">
         <button
           onClick={() => onEdit(block)}
-          className="text-xs px-3 py-1.5 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium flex-1"
+          className="text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 font-medium flex-1"
         >
           Edit & Copy
         </button>
         <button
           onClick={handleCopy}
-          className="text-xs px-2.5 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg hover:border-gray-300 font-medium"
+          className="text-xs px-2.5 py-1.5 text-gray-500 rounded-lg hover:text-gray-700 hover:bg-gray-100 font-medium"
         >
           {copied ? 'Copied!' : 'Copy'}
         </button>

@@ -1,0 +1,13 @@
+{
+  "name": "Pill Button Set",
+  "slug": "button-pill-set",
+  "category": "ctas",
+  "tags": ["button", "pill", "cta", "action", "primary", "secondary", "outline"],
+  "description": "A row of pill-shaped buttons in four styles: primary (solid), secondary (tinted), outline, and ghost. Great for action sections.",
+  "bestFor": "Action bars, navigation links, call-to-action sections, form footers",
+  "keywords": ["button", "pill", "cta", "action", "primary", "secondary", "outline", "ghost"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Buttons are styled divs (not interactive). Use Confluence macros for actual links.",
+  "usageNotes": "Change button labels and remove styles you don't need. Wrap in an anchor tag in Confluence for clickable links."
+}

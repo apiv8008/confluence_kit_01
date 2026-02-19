@@ -1,0 +1,13 @@
+{
+  "name": "Icon Button Row",
+  "slug": "button-icon-row",
+  "category": "ctas",
+  "tags": ["button", "icon", "link", "quick-links", "navigation", "action"],
+  "description": "A row of compact icon buttons for quick-access links. Each button has an emoji icon and label, great for resource navigation.",
+  "bestFor": "Quick links sections, resource hubs, team dashboards, navigation bars",
+  "keywords": ["button", "icon", "link", "navigation", "quick links", "resource", "dashboard"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Emoji rendering depends on the browser. Buttons are styled divs, not interactive.",
+  "usageNotes": "Change button labels and emoji icons. Remove or add buttons as needed. Wrap in anchor tags in Confluence for clickable links."
+}

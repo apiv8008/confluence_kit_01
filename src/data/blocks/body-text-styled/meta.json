@@ -1,0 +1,13 @@
+{
+  "name": "Styled Article Text",
+  "slug": "body-text-styled",
+  "category": "text",
+  "tags": ["text", "article", "heading", "body", "paragraph", "content"],
+  "description": "Rich article block with H1, H2, bold intro, and body text paragraphs. Perfect for announcements, updates, and long-form content.",
+  "bestFor": "Announcements, project updates, blog-style content, documentation sections",
+  "keywords": ["body text", "heading", "article", "paragraph", "announcement", "content", "writing"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "All inline styles, works on Confluence Server 7.x+.",
+  "usageNotes": "Replace the heading, subheading, and body text. The inline tag badge is optional — delete it or change the label text."
+}

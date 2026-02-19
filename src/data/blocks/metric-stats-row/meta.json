@@ -1,0 +1,13 @@
+{
+  "name": "KPI Metrics Row",
+  "slug": "metric-stats-row",
+  "category": "metrics",
+  "tags": ["metrics", "kpi", "stats", "numbers", "dashboard", "trend"],
+  "description": "Four side-by-side metric cards with large numbers, trend indicators, and emoji icons. Perfect for dashboards and executive summaries.",
+  "bestFor": "Executive dashboards, quarterly reviews, KPI tracking, business metrics",
+  "keywords": ["metrics", "kpi", "stats", "numbers", "dashboard", "trend", "revenue", "growth", "analytics"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Flex layout requires modern browser. Trend badges use hardcoded semantic colors (green=up, red=down).",
+  "usageNotes": "Replace metric labels, values, and trend percentages. Change top border colors and icons per card. Green badge = positive trend, red badge = negative trend."
+}

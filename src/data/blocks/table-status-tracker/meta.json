@@ -1,0 +1,13 @@
+{
+  "name": "Sprint Status Tracker",
+  "slug": "table-status-tracker",
+  "category": "tables",
+  "tags": ["table", "status", "progress", "sprint", "team", "tracker"],
+  "description": "Team progress tracker with avatar initials, task counts, and color-coded progress bars. Perfect for sprint retrospectives and standups.",
+  "bestFor": "Sprint tracking, team status updates, progress reports, standup summaries",
+  "keywords": ["table", "status", "progress", "sprint", "team", "tracker", "progress bar", "standup"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Progress bars use nested divs with background colors. Works on Confluence Server 7.x+.",
+  "usageNotes": "Edit team member names, initials, avatar colors, task counts, and progress percentages. Progress bar colors: green (#22c55e) for >70%, orange (#f59e0b) for 40-70%, red (#ef4444) for <40%."
+}

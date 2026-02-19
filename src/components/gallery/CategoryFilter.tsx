@@ -8,30 +8,41 @@ const ALL_CATEGORIES: { id: BlockCategory; label: string }[] = [
   { id: 'headers', label: 'Headers' },
   { id: 'footers', label: 'Footers' },
   { id: 'steps-lists', label: 'Steps / Lists' },
+  { id: 'text', label: 'Text' },
+  { id: 'tables', label: 'Tables' },
+  { id: 'metrics', label: 'Metrics' },
   { id: 'dividers', label: 'Dividers' },
 ];
 
 interface CategoryFilterProps {
-  selected: Set<BlockCategory>;
+  selected: Set<BlockCategory> | null; // null = "All" mode
   available: Set<BlockCategory>;
-  onChange: (next: Set<BlockCategory>) => void;
+  onChange: (next: Set<BlockCategory> | null) => void;
 }
 
 export function CategoryFilter({ selected, available, onChange }: CategoryFilterProps) {
-  const allSelected = selected.size === available.size;
+  const isAllMode = selected === null;
 
-  function toggleAll() {
-    onChange(allSelected ? new Set() : new Set(available));
+  function handleAllClick() {
+    onChange(null);
   }
 
   function toggle(cat: BlockCategory) {
-    const next = new Set(selected);
-    if (next.has(cat)) {
-      next.delete(cat);
+    if (selected === null) {
+      // Transitioning from "All" to specific: select only this category
+      onChange(new Set([cat]));
     } else {
-      next.add(cat);
+      const next = new Set(selected);
+      if (next.has(cat)) {
+        next.delete(cat);
+        // If nothing left, go back to "All" mode
+        onChange(next.size === 0 ? null : next);
+      } else {
+        next.add(cat);
+        // If all are now selected, go to "All" mode
+        onChange(next.size === available.size ? null : next);
+      }
     }
-    onChange(next);
   }
 
   const visibleCategories = ALL_CATEGORIES.filter((c) => available.has(c.id));
@@ -39,9 +50,9 @@ export function CategoryFilter({ selected, available, onChange }: CategoryFilter
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <button
-        onClick={toggleAll}
+        onClick={handleAllClick}
         className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
-          allSelected
+          isAllMode
             ? 'bg-gray-900 text-white border-gray-900'
             : 'bg-white text-gray-500 border-gray-300 hover:border-gray-400'
         }`}
@@ -53,7 +64,7 @@ export function CategoryFilter({ selected, available, onChange }: CategoryFilter
           key={cat.id}
           onClick={() => toggle(cat.id)}
           className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
-            selected.has(cat.id)
+            !isAllMode && selected.has(cat.id)
               ? 'bg-gray-900 text-white border-gray-900'
               : 'bg-white text-gray-500 border-gray-300 hover:border-gray-400'
           }`}

@@ -1,0 +1,13 @@
+{
+  "name": "Team Profile Cards",
+  "slug": "team-profile-cards",
+  "category": "cards",
+  "tags": ["team", "profile", "cards", "people", "avatar", "about"],
+  "description": "Three side-by-side team member cards with gradient avatars, role labels, bios, and skill tags. Perfect for team pages and about sections.",
+  "bestFor": "Team introductions, about pages, org charts, onboarding docs",
+  "keywords": ["team", "profile", "card", "people", "avatar", "member", "about", "bio", "skills"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Flex layout with equal-height cards. Works on Confluence Server 7.x+.",
+  "usageNotes": "Replace names, roles, bios, initials, and skill tags. Change avatar gradient colors to differentiate team members. Add or remove cards as needed."
+}

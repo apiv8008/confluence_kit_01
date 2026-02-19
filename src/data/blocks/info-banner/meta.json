@@ -1,0 +1,13 @@
+{
+  "name": "Status Banners",
+  "slug": "info-banner",
+  "category": "callouts",
+  "tags": ["banner", "alert", "info", "warning", "success", "error", "status", "notification"],
+  "description": "Four color-coded status banners: success (green), warning (amber), info (blue), and error (red). Each with icon, title, and description.",
+  "bestFor": "Status updates, deployment notices, maintenance alerts, incident reports",
+  "keywords": ["banner", "alert", "info", "warning", "success", "error", "notification", "status", "incident"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Colors are hardcoded (not theme-dependent) to maintain semantic meaning. Works on Confluence Server 7.x+.",
+  "usageNotes": "Use all four banners together or pick individual ones. Delete the banners you don't need. Each banner is self-contained — just remove the outer div for that banner."
+}
