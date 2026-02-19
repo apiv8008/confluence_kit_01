@@ -22,7 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 ## Phase Details
 
 ### Phase 1: Foundation
-**Goal**: The technical core is proven — block HTML renders in isolation, the token system works, the clipboard produces Confluence-compatible output, and at least 2-3 placeholder blocks have been validated in a live Confluence HTML macro
+**Goal**: The technical core is proven — block HTML renders in isolation, the token system works, the clipboard produces Confluence-compatible output, and 5 production-quality placeholder blocks validate the full pipeline end-to-end
 **Depends on**: Nothing (first phase)
 **Requirements**: FOUN-01, FOUN-02, FOUN-03, FOUN-04, FOUN-05
 **Success Criteria** (what must be TRUE):
@@ -31,7 +31,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Copying a block produces HTML with all `var()` references resolved to static hex/px values that can be pasted into a Confluence HTML macro without errors
   4. Adding a new `.html` + `.json` file pair to the blocks directory automatically makes that block discoverable by the data pipeline (no manual registration)
   5. The safe CSS subset is documented and a placeholder block validates that blocked properties (animation, box-shadow, position:fixed, filter, external fonts) are absent
-**Plans**: TBD
+**Plans:** 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Scaffold project, TypeScript types, token system, data pipeline, CSS safety docs
+- [ ] 01-02-PLAN.md — iframe BlockPreview component, clipboard copy pipeline with var() resolution
+- [ ] 01-03-PLAN.md — Refactor 3 existing blocks (Card V3, Footer, Steps) with CSS variable tokens
+- [ ] 01-04-PLAN.md — Create 2 new blocks (Callout, CTA Banner), integration validation, visual checkpoint
 
 ### Phase 2: Gallery
 **Goal**: Employees can browse all available blocks in a grid, see live rendered thumbnails, filter by category, and sort — giving them enough information to decide which block to explore further
@@ -101,7 +107,7 @@ Note: Phase 2 and Phase 3 can run in parallel once Phase 1 is complete.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/? | Not started | - |
+| 1. Foundation | 0/4 | Planning complete | - |
 | 2. Gallery | 0/? | Not started | - |
 | 3. Block Authoring | 0/? | Not started | - |
 | 4. Block Drawer + Copy Actions | 0/? | Not started | - |
