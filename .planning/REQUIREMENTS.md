@@ -103,42 +103,42 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUN-01 | — | Pending |
-| FOUN-02 | — | Pending |
-| FOUN-03 | — | Pending |
-| FOUN-04 | — | Pending |
-| FOUN-05 | — | Pending |
-| GALL-01 | — | Pending |
-| GALL-02 | — | Pending |
-| GALL-03 | — | Pending |
-| GALL-04 | — | Pending |
-| DETL-01 | — | Pending |
-| DETL-02 | — | Pending |
-| DETL-03 | — | Pending |
-| COPY-01 | — | Pending |
-| COPY-02 | — | Pending |
-| COPY-03 | — | Pending |
-| COPY-04 | — | Pending |
-| COPY-05 | — | Pending |
-| BLOK-01 | — | Pending |
-| BLOK-02 | — | Pending |
-| BLOK-03 | — | Pending |
-| BLOK-04 | — | Pending |
-| BLOK-05 | — | Pending |
-| RECP-01 | — | Pending |
-| RECP-02 | — | Pending |
-| RECP-03 | — | Pending |
-| RECP-04 | — | Pending |
-| POLS-01 | — | Pending |
-| POLS-02 | — | Pending |
-| POLS-03 | — | Pending |
-| POLS-04 | — | Pending |
+| FOUN-01 | Phase 1 | Pending |
+| FOUN-02 | Phase 1 | Pending |
+| FOUN-03 | Phase 1 | Pending |
+| FOUN-04 | Phase 1 | Pending |
+| FOUN-05 | Phase 1 | Pending |
+| GALL-01 | Phase 2 | Pending |
+| GALL-02 | Phase 2 | Pending |
+| GALL-03 | Phase 2 | Pending |
+| GALL-04 | Phase 2 | Pending |
+| DETL-01 | Phase 4 | Pending |
+| DETL-02 | Phase 4 | Pending |
+| DETL-03 | Phase 4 | Pending |
+| COPY-01 | Phase 4 | Pending |
+| COPY-02 | Phase 4 | Pending |
+| COPY-03 | Phase 4 | Pending |
+| COPY-04 | Phase 4 | Pending |
+| COPY-05 | Phase 4 | Pending |
+| BLOK-01 | Phase 3 | Pending |
+| BLOK-02 | Phase 3 | Pending |
+| BLOK-03 | Phase 3 | Pending |
+| BLOK-04 | Phase 3 | Pending |
+| BLOK-05 | Phase 3 | Pending |
+| RECP-01 | Phase 5 | Pending |
+| RECP-02 | Phase 5 | Pending |
+| RECP-03 | Phase 5 | Pending |
+| RECP-04 | Phase 5 | Pending |
+| POLS-01 | Phase 6 | Pending |
+| POLS-02 | Phase 6 | Pending |
+| POLS-03 | Phase 6 | Pending |
+| POLS-04 | Phase 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 30 total
-- Mapped to phases: 0
-- Unmapped: 30 (pending roadmap creation)
+- Mapped to phases: 30
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-19*
-*Last updated: 2026-02-19 after initial definition*
+*Last updated: 2026-02-19 after roadmap creation*

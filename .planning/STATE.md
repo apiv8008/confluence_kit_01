@@ -1,0 +1,64 @@
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-02-19)
+
+**Core value:** Non-technical employees can build professional-looking Confluence pages in minutes — without design skills, without asking anyone for help, and without breaking anything.
+**Current focus:** Phase 1 — Foundation
+
+## Current Position
+
+Phase: 1 of 6 (Foundation)
+Plan: 0 of ? in current phase
+Status: Ready to plan
+Last activity: 2026-02-19 — Roadmap created, requirements mapped to 6 phases
+
+Progress: [░░░░░░░░░░] 0%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 0
+- Average duration: -
+- Total execution time: 0 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
+
+**Recent Trend:**
+- Last 5 plans: none yet
+- Trend: -
+
+*Updated after each plan completion*
+
+## Accumulated Context
+
+### Decisions
+
+Decisions are logged in PROJECT.md Key Decisions table.
+Recent decisions affecting current work:
+
+- Vite + React over Next.js (static SPA, no SSR needed)
+- Raw HTML + metadata over JSON render pipeline (simpler authoring and debugging)
+- iframe srcdoc isolation is mandatory from day one (style bleed is structural — wrong from the start means reworking all preview components)
+- CSS var() must be resolved to static values at copy time (Confluence sanitizer strips var() in inline styles)
+
+### Pending Todos
+
+None yet.
+
+### Blockers/Concerns
+
+- **Phase 1 (Critical):** Confluence HTML macro behavior must be validated against the actual EXANTE Confluence Cloud tenant — CSS var() stripping, HTML comment preservation, and CSS property safe subset all need live instance testing before building on top of them
+- **Phase 1 (Critical):** HTML comment slot markers (`<!-- slot:name -->`) may be stripped by Confluence sanitizer — validate before building the full slot system in Phase 3; fallback is `data-slot` attributes
+- **Stack:** All library versions (shadcn/ui, sonner, DOMPurify, fuse.js, Vitest) are marked [VERIFY] — confirm against npm before installing
+
+## Session Continuity
+
+Last session: 2026-02-19
+Stopped at: Roadmap created. STATE.md initialized. REQUIREMENTS.md traceability updated.
+Resume file: None
