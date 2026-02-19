@@ -179,7 +179,9 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
   const [iframeHeight, setIframeHeight] = useState(500);
   const [resetKey, setResetKey] = useState(0);
 
-  const srcdoc = buildEditablePreview(editedHtml, themeTokens);
+  // CRITICAL: srcdoc must be stable while editing — recomputing it reloads the iframe
+  // and kills contentEditable focus. Only rebuild on reset.
+  const srcdocRef = useRef(buildEditablePreview(block.html, themeTokens));
 
   useEffect(() => {
     function handleMessage(e: MessageEvent) {
@@ -220,7 +222,8 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
   function handleReset() {
     setEditedHtml(block.html);
     setEditableCount(-1);
-    setResetKey((k) => k + 1); // Force iframe re-mount
+    srcdocRef.current = buildEditablePreview(block.html, themeTokens);
+    setResetKey((k) => k + 1); // Force iframe re-mount with fresh srcdoc
   }
 
   function sendFormat(command: string, value?: string) {
@@ -294,7 +297,7 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
             <iframe
               key={resetKey}
               ref={iframeRef}
-              srcDoc={srcdoc}
+              srcDoc={srcdocRef.current}
               sandbox="allow-same-origin allow-scripts"
               title="Block editor"
               onLoad={handleIframeLoad}

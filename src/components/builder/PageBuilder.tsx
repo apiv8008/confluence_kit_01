@@ -14,6 +14,7 @@ import {
   useSensors,
   useDroppable,
   useDraggable,
+  pointerWithin,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
@@ -272,8 +273,12 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
   const [copied, setCopied] = useState(false);
   const [showAddRow, setShowAddRow] = useState(false);
   const editIframeRefs = useRef<Map<string, HTMLIFrameElement>>(new Map());
+  // CRITICAL: Store srcdocs in a ref so they don't change on every state update.
+  // Recomputing srcdoc while editing reloads the iframe and kills contentEditable focus.
+  const editSrcdocs = useRef<Map<string, string>>(new Map());
   const [editHeights, setEditHeights] = useState<Record<string, number>>({});
   const [activeDragBlock, setActiveDragBlock] = useState<Block | null>(null);
+  const [blockPicker, setBlockPicker] = useState<{ rowId: string; colIdx: number } | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
@@ -417,12 +422,22 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
 
   function removeBlock(blockId: string) {
     if (editingBlockId === blockId) setEditingBlockId(null);
+    editSrcdocs.current.delete(blockId);
     setRows((prev) =>
       prev.map((row) => ({
         ...row,
         columns: row.columns.map((col) => col.filter((b) => b.id !== blockId)),
       }))
     );
+  }
+
+  function startEditing(itemId: string, html: string) {
+    editSrcdocs.current.set(itemId, buildEditableSectionDoc(html, themeTokens));
+    setEditingBlockId(itemId);
+  }
+
+  function stopEditing() {
+    setEditingBlockId(null);
   }
 
   // -- Format toolbar --
@@ -479,7 +494,7 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
   }, [totalBlocks, onClose]);
 
   return (
-    <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+    <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
       <div className="fixed inset-0 bg-gray-100 z-50 flex flex-col">
         {/* Header */}
         <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between flex-shrink-0">
@@ -573,8 +588,16 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
                             return (
                               <DroppableColumn key={colIdx} rowId={row.id} colIdx={colIdx} flexVal={flexVal}>
                                 {col.length === 0 ? (
-                                  <div className="h-full min-h-[60px] border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center text-xs text-gray-400">
-                                    Drop block here
+                                  <div className="h-full min-h-[60px] flex flex-col items-center justify-center gap-2">
+                                    <div className="border-2 border-dashed border-gray-200 rounded-lg w-full flex-1 min-h-[40px] flex items-center justify-center text-xs text-gray-400">
+                                      Drag block here
+                                    </div>
+                                    <button
+                                      onClick={() => setBlockPicker({ rowId: row.id, colIdx })}
+                                      className="text-[10px] px-2 py-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded"
+                                    >
+                                      + Add block
+                                    </button>
                                   </div>
                                 ) : (
                                   <div className="space-y-2">
@@ -586,7 +609,7 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
                                             <span className="text-[10px] font-medium text-gray-500 truncate">{item.block.name}</span>
                                             <div className="flex items-center gap-0.5">
                                               <button
-                                                onClick={() => setEditingBlockId(isEditing ? null : item.id)}
+                                                onClick={() => isEditing ? stopEditing() : startEditing(item.id, item.editedHtml ?? item.block.html)}
                                                 className={`text-[10px] px-1.5 py-0.5 rounded ${isEditing ? 'bg-blue-100 text-blue-700' : 'text-gray-400 hover:text-gray-600'}`}
                                               >
                                                 {isEditing ? 'Done' : 'Edit'}
@@ -601,7 +624,7 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
                                                 if (el) editIframeRefs.current.set(item.id, el);
                                                 else editIframeRefs.current.delete(item.id);
                                               }}
-                                              srcDoc={buildEditableSectionDoc(item.editedHtml ?? item.block.html, themeTokens)}
+                                              srcDoc={editSrcdocs.current.get(item.id) || ''}
                                               sandbox="allow-same-origin allow-scripts"
                                               title="Section editor"
                                               onLoad={() => {
@@ -626,6 +649,12 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
                                         </div>
                                       );
                                     })}
+                                    <button
+                                      onClick={() => setBlockPicker({ rowId: row.id, colIdx })}
+                                      className="w-full text-[10px] py-1 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded text-center"
+                                    >
+                                      + Add block
+                                    </button>
                                   </div>
                                 )}
                               </DroppableColumn>
@@ -667,6 +696,41 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
           </DroppableCanvas>
         </div>
       </div>
+
+      {/* Block picker popover */}
+      {blockPicker && (
+        <div className="fixed inset-0 z-[60]" onClick={() => setBlockPicker(null)}>
+          <div
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-2xl border border-gray-200 w-80 max-h-[60vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+              <p className="text-sm font-medium text-gray-700">Choose a block</p>
+              <button onClick={() => setBlockPicker(null)} className="text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            <div className="overflow-y-auto p-2 space-y-1">
+              {allBlocks.map((block) => (
+                <button
+                  key={block.slug}
+                  onClick={() => {
+                    addBlockToColumn(block, blockPicker.rowId, blockPicker.colIdx);
+                    setBlockPicker(null);
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-50 flex items-center gap-3 group"
+                >
+                  <div className="w-16 h-10 rounded border border-gray-100 overflow-hidden flex-shrink-0">
+                    <BlockPreview html={block.html} themeTokens={themeTokens} scale={0.08} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-gray-700 truncate group-hover:text-gray-900">{block.name}</p>
+                    <p className="text-[10px] text-gray-400 truncate">{block.bestFor}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Drag overlay — ghost preview while dragging from sidebar */}
       <DragOverlay dropAnimation={null}>

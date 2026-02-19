@@ -54,16 +54,6 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
         <div className="overflow-auto flex-1">
           {children}
         </div>
-
-        {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-200 flex justify-end flex-shrink-0">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 text-sm font-medium"
-          >
-            Close
-          </button>
-        </div>
       </div>
     </div>
   );

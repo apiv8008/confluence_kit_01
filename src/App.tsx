@@ -30,6 +30,7 @@ function App() {
   const [showPasteEditor, setShowPasteEditor] = useState(false);
   const [showPageBuilder, setShowPageBuilder] = useState(false);
   const [previewCopied, setPreviewCopied] = useState(false);
+  const [htmlCopied, setHtmlCopied] = useState(false);
 
   // Categories
   const availableCategories = useMemo(
@@ -286,7 +287,7 @@ function App() {
       {htmlBlock && (
         <Modal
           isOpen={true}
-          onClose={() => setHtmlBlock(null)}
+          onClose={() => { setHtmlBlock(null); setHtmlCopied(false); }}
           title={`${htmlBlock.name} — HTML Code`}
         >
           <div className="px-6 py-4">
@@ -298,6 +299,28 @@ function App() {
             <pre className="text-xs text-gray-700 bg-gray-50 p-4 rounded-lg overflow-x-auto leading-relaxed whitespace-pre-wrap break-all border border-gray-200">
               {buildConfluenceHtml(htmlBlock.html, DEFAULT_THEME)}
             </pre>
+          </div>
+          <div className="px-6 py-3 border-t border-gray-100 flex justify-end gap-2">
+            <button
+              onClick={() => { setHtmlBlock(null); setHtmlCopied(false); }}
+              className="text-sm px-4 py-2 text-gray-500 hover:text-gray-700"
+            >
+              Close
+            </button>
+            <button
+              onClick={() => {
+                const resolved = buildConfluenceHtml(htmlBlock.html, DEFAULT_THEME);
+                copyToClipboard(resolved).then((r) => {
+                  if (r.success) {
+                    setHtmlCopied(true);
+                    setTimeout(() => setHtmlCopied(false), 2000);
+                  }
+                });
+              }}
+              className="text-xs px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium"
+            >
+              {htmlCopied ? 'Copied!' : 'Copy HTML'}
+            </button>
           </div>
         </Modal>
       )}
