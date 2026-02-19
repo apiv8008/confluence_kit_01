@@ -10,10 +10,10 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Foundation
 
 - [ ] **FOUN-01**: Block HTML renders in isolated iframe preview without affecting app UI styles
-- [ ] **FOUN-02**: CSS variable token system defines brand colors, spacing, typography, and radii in block wrapper
+- [x] **FOUN-02**: CSS variable token system defines brand colors, spacing, typography, and radii in block wrapper
 - [ ] **FOUN-03**: Copy-to-clipboard resolves all CSS `var()` references to static computed values (hex colors, px values) for Confluence compatibility
-- [ ] **FOUN-04**: Block data pipeline auto-discovers block HTML + JSON metadata files from repo directory
-- [ ] **FOUN-05**: Confluence-safe CSS subset is documented and enforced (no animation, box-shadow, position:fixed, filter, external fonts)
+- [x] **FOUN-04**: Block data pipeline auto-discovers block HTML + JSON metadata files from repo directory
+- [x] **FOUN-05**: Confluence-safe CSS subset is documented and enforced (no animation, box-shadow, position:fixed, filter, external fonts)
 
 ### Gallery
 
@@ -104,10 +104,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | FOUN-01 | Phase 1 | Pending |
-| FOUN-02 | Phase 1 | Pending |
+| FOUN-02 | Phase 1 | Complete |
 | FOUN-03 | Phase 1 | Pending |
-| FOUN-04 | Phase 1 | Pending |
-| FOUN-05 | Phase 1 | Pending |
+| FOUN-04 | Phase 1 | Complete |
+| FOUN-05 | Phase 1 | Complete |
 | GALL-01 | Phase 2 | Pending |
 | GALL-02 | Phase 2 | Pending |
 | GALL-03 | Phase 2 | Pending |

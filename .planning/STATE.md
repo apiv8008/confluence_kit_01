@@ -10,27 +10,27 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 ## Current Position
 
 Phase: 1 of 6 (Foundation)
-Plan: 0 of ? in current phase
-Status: Ready to plan
-Last activity: 2026-02-19 — Roadmap created, requirements mapped to 6 phases
+Plan: 1 of 4 in current phase
+Status: In progress
+Last activity: 2026-02-19 — Plan 01-01 complete: Vite scaffold, token system, block pipeline, CSS docs
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 4%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
-- Average duration: -
-- Total execution time: 0 hours
+- Total plans completed: 1
+- Average duration: 8 min
+- Total execution time: 0.13 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 01-foundation | 1/4 | 8 min | 8 min |
 
 **Recent Trend:**
-- Last 5 plans: none yet
+- Last 5 plans: 01-01 (8 min)
 - Trend: -
 
 *Updated after each plan completion*
@@ -46,6 +46,9 @@ Recent decisions affecting current work:
 - Raw HTML + metadata over JSON render pipeline (simpler authoring and debugging)
 - iframe srcdoc isolation is mandatory from day one (style bleed is structural — wrong from the start means reworking all preview components)
 - CSS var() must be resolved to static values at copy time (Confluence sanitizer strips var() in inline styles)
+- [01-01] Tailwind CSS v3 (not v4) — plan specifies tailwind.config.js pattern; v4 has CSS-first config incompatible
+- [01-01] import.meta.glob uses query: '?raw' with import: 'default' and eager: true (Vite 5 current API, not deprecated as: 'raw')
+- [01-01] Two-layer token architecture: SHARED_TOKENS merged with theme.tokens at render/copy time
 
 ### Pending Todos
 
@@ -60,5 +63,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Roadmap created. STATE.md initialized. REQUIREMENTS.md traceability updated.
+Stopped at: Completed 01-01-PLAN.md — Vite scaffold, token system, block pipeline, Confluence CSS docs
 Resume file: None
