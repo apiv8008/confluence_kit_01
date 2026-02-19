@@ -1,0 +1,13 @@
+{
+  "name": "Footer Two-Column Cards",
+  "slug": "footer-two-column-cards",
+  "category": "footers",
+  "tags": ["footer", "two-column", "cards", "lists", "next-steps", "icon-badges"],
+  "description": "A centered header with two equal-height cards below, each featuring icon badges and custom-styled bullet lists. Great for next-steps sections and split content summaries.",
+  "bestFor": "Next steps sections, before/after comparisons, split content summaries",
+  "keywords": ["footer", "two-column", "cards", "next steps", "icons", "lists", "split"],
+  "compatibleThemes": ["green", "navy", "coral"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Two-column flex layout — test at narrow page widths. Falls back to stacked if flex not supported.",
+  "usageNotes": "Replace the header text, card titles, icon characters, and bullet items. Keep 3-5 items per card. The icon badges support any single Unicode character."
+}
