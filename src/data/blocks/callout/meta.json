@@ -1,0 +1,13 @@
+{
+  "name": "Callout",
+  "slug": "callout",
+  "category": "callouts",
+  "tags": ["callout", "info", "warning", "notice", "alert", "tip"],
+  "description": "A versatile callout block that shifts between informational and warning tones via theme switching. Left accent bar with icon badge and rich text content.",
+  "bestFor": "Important notices, tips, warnings, highlighted information",
+  "keywords": ["callout", "info", "warning", "notice", "alert", "tip", "important"],
+  "compatibleThemes": ["green", "navy", "coral", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Left border and flex layout work on Confluence Server 7.x+.",
+  "usageNotes": "Replace the title and body text. Switch to coral theme for warning tone, green/navy for informational tone. Works with 1-3 paragraphs of body text."
+}

@@ -1,0 +1,13 @@
+{
+  "name": "CTA Button Banner",
+  "slug": "cta-button-banner",
+  "category": "ctas",
+  "tags": ["cta", "button", "banner", "action", "call-to-action"],
+  "description": "A centered call-to-action banner with headline, supporting text, and a prominent styled button. Designed for driving a single action with visual emphasis.",
+  "bestFor": "Action prompts, sign-up sections, event registration, key announcements",
+  "keywords": ["cta", "button", "banner", "action", "call to action", "register", "sign up"],
+  "compatibleThemes": ["green", "navy", "coral"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "The CTA button is a styled div, not an interactive element. Users paste the URL manually in Confluence.",
+  "usageNotes": "Replace the label, headline, description, and button text. The button is visual only — add the link URL in Confluence's link feature after pasting."
+}
