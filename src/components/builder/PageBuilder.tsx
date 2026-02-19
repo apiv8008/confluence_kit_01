@@ -79,12 +79,13 @@ body { margin:0; padding:16px; font-family:-apple-system,BlinkMacSystemFont,'Seg
 </style></head><body>${html}
 <script>
 (function(){
-  var tags=['H1','H2','H3','H4','H5','H6','P','SPAN','LI','TD','TH','LABEL','STRONG','EM','B','I','A','BLOCKQUOTE'];
+  var tags=['H1','H2','H3','H4','H5','H6','P','SPAN','LI','TD','TH','LABEL','STRONG','EM','B','I','A','BLOCKQUOTE','DIV'];
   function isText(el){for(var j=0;j<el.childNodes.length;j++)if(el.childNodes[j].nodeType===3&&el.childNodes[j].textContent.trim())return true;return false}
-  var i=0;
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT);
-  var n;
-  while(n=w.nextNode()){if(tags.indexOf(n.tagName)>=0&&isText(n)){n.contentEditable='true';n.setAttribute('data-editable',i++);n.style.minHeight='1em'}}
+  var cands=[];var n;
+  while(n=w.nextNode()){if(tags.indexOf(n.tagName)>=0&&isText(n))cands.push(n)}
+  var i=0;
+  for(var k=cands.length-1;k>=0;k--){if(!cands[k].querySelector('[data-editable]')){cands[k].contentEditable='true';cands[k].setAttribute('data-editable',i++);cands[k].style.minHeight='1em'}}
   document.body.addEventListener('input',function(){
     var c=document.body.cloneNode(true);
     c.querySelectorAll('[data-editable]').forEach(function(e){e.removeAttribute('contenteditable');e.removeAttribute('data-editable');e.style.removeProperty('min-height')});
@@ -100,6 +101,8 @@ body { margin:0; padding:16px; font-family:-apple-system,BlinkMacSystemFont,'Seg
       else if(cmd==='underline')document.execCommand('underline',false);
       else if(cmd==='color'){var s=window.getSelection();if(s&&s.rangeCount>0&&!s.isCollapsed){var r=s.getRangeAt(0);var sp=document.createElement('span');sp.style.color=val;r.surroundContents(sp)}}
       else if(cmd==='fontSize'){var s2=window.getSelection();if(s2&&s2.rangeCount>0&&!s2.isCollapsed){var r2=s2.getRangeAt(0);var sp2=document.createElement('span');sp2.style.fontSize=val;r2.surroundContents(sp2)}}
+      else if(cmd==='insertParagraph'){var s3=window.getSelection();if(s3&&s3.rangeCount>0){var r3=s3.getRangeAt(0);r3.deleteContents();var pp=document.createElement('div');pp.style.margin='12px 0';pp.style.minHeight='1em';pp.textContent='New paragraph';pp.contentEditable='true';pp.setAttribute('data-editable','new');r3.insertNode(pp);var nr=document.createRange();nr.selectNodeContents(pp);s3.removeAllRanges();s3.addRange(nr)}else{var pp2=document.createElement('div');pp2.style.margin='12px 0';pp2.style.minHeight='1em';pp2.textContent='New paragraph';pp2.contentEditable='true';pp2.setAttribute('data-editable','new');document.body.appendChild(pp2)}}
+      else if(cmd==='insertImage'){var img=document.createElement('img');img.src=val;img.style.maxWidth='100%';img.style.height='auto';img.style.borderRadius='8px';img.style.margin='12px 0';var s4=window.getSelection();if(s4&&s4.rangeCount>0){s4.getRangeAt(0).insertNode(img)}else{document.body.appendChild(img)}}
       setTimeout(function(){
         var c2=document.body.cloneNode(true);
         c2.querySelectorAll('[data-editable]').forEach(function(el){el.removeAttribute('contenteditable');el.removeAttribute('data-editable');el.style.removeProperty('min-height')});
@@ -534,6 +537,12 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
               <option value="24px">24</option>
               <option value="32px">32</option>
             </select>
+            <div className="w-px h-4 bg-gray-200 mx-1" />
+            <button onClick={() => sendFormat('insertParagraph')} className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded">+ Para</button>
+            <button
+              onClick={() => { const url = prompt('Image URL:'); if (url) sendFormat('insertImage', url); }}
+              className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 rounded"
+            >+ Image</button>
           </div>
         )}
 
@@ -639,12 +648,18 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
                                               style={{ border: 'none', width: '100%', height: `${editHeights[item.id] ?? 300}px`, display: 'block' }}
                                             />
                                           ) : (
-                                            <BlockPreview
-                                              key={`cv-${item.id}`}
-                                              html={item.editedHtml ?? item.block.html}
-                                              themeTokens={themeTokens}
-                                              autoHeight
-                                            />
+                                            <div
+                                              className="cursor-pointer"
+                                              onClick={() => startEditing(item.id, item.editedHtml ?? item.block.html)}
+                                              title="Click to edit"
+                                            >
+                                              <BlockPreview
+                                                key={`cv-${item.id}`}
+                                                html={item.editedHtml ?? item.block.html}
+                                                themeTokens={themeTokens}
+                                                autoHeight
+                                              />
+                                            </div>
                                           )}
                                         </div>
                                       );

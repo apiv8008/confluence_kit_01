@@ -102,21 +102,30 @@ ${html}
         }
       }
       else if (cmd === 'insertParagraph') {
-        var p = document.createElement('p');
-        p.style.margin = '12px 0';
-        p.textContent = 'New paragraph';
-        p.setAttribute('contenteditable', 'true');
-        p.setAttribute('data-editable', 'new');
-        p.style.minHeight = '1em';
         var sel3 = window.getSelection();
         if (sel3 && sel3.rangeCount > 0) {
           var range3 = sel3.getRangeAt(0);
-          var container = range3.commonAncestorContainer;
-          while (container && container.parentElement !== document.body) container = container.parentElement;
-          if (container && container.parentElement === document.body) {
-            container.parentElement.insertBefore(p, container.nextSibling);
-          } else { document.body.appendChild(p); }
-        } else { document.body.appendChild(p); }
+          range3.deleteContents();
+          var p = document.createElement('div');
+          p.style.margin = '12px 0';
+          p.style.minHeight = '1em';
+          p.textContent = 'New paragraph';
+          p.setAttribute('contenteditable', 'true');
+          p.setAttribute('data-editable', 'new');
+          range3.insertNode(p);
+          var nr = document.createRange();
+          nr.selectNodeContents(p);
+          sel3.removeAllRanges();
+          sel3.addRange(nr);
+        } else {
+          var p2 = document.createElement('div');
+          p2.style.margin = '12px 0';
+          p2.style.minHeight = '1em';
+          p2.textContent = 'New paragraph';
+          p2.setAttribute('contenteditable', 'true');
+          p2.setAttribute('data-editable', 'new');
+          document.body.appendChild(p2);
+        }
       }
       else if (cmd === 'insertImage') {
         var img = document.createElement('img');

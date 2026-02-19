@@ -47,7 +47,7 @@ body {
 ${html}
 <script>
 (function() {
-  var textTags = ['H1','H2','H3','H4','H5','H6','P','SPAN','LI','TD','TH','LABEL','STRONG','EM','B','I','A','BLOCKQUOTE'];
+  var textTags = ['H1','H2','H3','H4','H5','H6','P','SPAN','LI','TD','TH','LABEL','STRONG','EM','B','I','A','BLOCKQUOTE','DIV'];
 
   function isTextNode(el) {
     for (var i = 0; i < el.childNodes.length; i++) {
@@ -56,20 +56,26 @@ ${html}
     return false;
   }
 
+  // Collect candidates, then process bottom-up so inner elements are editable
+  // but outer containers are skipped (avoids nested contentEditable bugs)
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
-  var editables = [];
+  var candidates = [];
   var node;
   while (node = walker.nextNode()) {
     if (textTags.indexOf(node.tagName) >= 0 && isTextNode(node)) {
-      editables.push(node);
+      candidates.push(node);
     }
   }
 
-  editables.forEach(function(el, i) {
-    el.setAttribute('contenteditable', 'true');
-    el.setAttribute('data-editable', i.toString());
-    el.style.minHeight = '1em';
-  });
+  var editables = [];
+  for (var j = candidates.length - 1; j >= 0; j--) {
+    if (!candidates[j].querySelector('[data-editable]')) {
+      candidates[j].setAttribute('contenteditable', 'true');
+      candidates[j].setAttribute('data-editable', editables.length.toString());
+      candidates[j].style.minHeight = '1em';
+      editables.push(candidates[j]);
+    }
+  }
 
   document.body.addEventListener('input', function() {
     var clone = document.body.cloneNode(true);
@@ -109,24 +115,31 @@ ${html}
         }
       }
       else if (cmd === 'insertParagraph') {
-        var p = document.createElement('p');
-        p.style.margin = '12px 0';
-        p.textContent = 'New paragraph';
-        p.setAttribute('contenteditable', 'true');
-        p.setAttribute('data-editable', 'new');
-        p.style.minHeight = '1em';
         var sel3 = window.getSelection();
         if (sel3 && sel3.rangeCount > 0) {
+          // Insert at cursor position within the current editable area
           var range3 = sel3.getRangeAt(0);
-          var container = range3.commonAncestorContainer;
-          while (container && container.parentElement !== document.body) container = container.parentElement;
-          if (container && container.parentElement === document.body) {
-            container.parentElement.insertBefore(p, container.nextSibling);
-          } else {
-            document.body.appendChild(p);
-          }
+          range3.deleteContents();
+          var p = document.createElement('div');
+          p.style.margin = '12px 0';
+          p.style.minHeight = '1em';
+          p.textContent = 'New paragraph';
+          p.setAttribute('contenteditable', 'true');
+          p.setAttribute('data-editable', 'new');
+          range3.insertNode(p);
+          // Move cursor inside the new element
+          var nr = document.createRange();
+          nr.selectNodeContents(p);
+          sel3.removeAllRanges();
+          sel3.addRange(nr);
         } else {
-          document.body.appendChild(p);
+          var p2 = document.createElement('div');
+          p2.style.margin = '12px 0';
+          p2.style.minHeight = '1em';
+          p2.textContent = 'New paragraph';
+          p2.setAttribute('contenteditable', 'true');
+          p2.setAttribute('data-editable', 'new');
+          document.body.appendChild(p2);
         }
       }
       else if (cmd === 'insertImage') {
