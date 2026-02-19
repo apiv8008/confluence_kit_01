@@ -10,27 +10,27 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 ## Current Position
 
 Phase: 1 of 6 (Foundation)
-Plan: 1 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In progress
-Last activity: 2026-02-19 — Plan 01-01 complete: Vite scaffold, token system, block pipeline, CSS docs
+Last activity: 2026-02-19 — Plan 01-03 complete: 3 blocks tokenized with CSS var() system (card-v3, footer, steps)
 
-Progress: [█░░░░░░░░░] 4%
+Progress: [███░░░░░░░] 12%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 8 min
-- Total execution time: 0.13 hours
+- Total plans completed: 3
+- Average duration: 4 min
+- Total execution time: 0.22 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 1/4 | 8 min | 8 min |
+| 01-foundation | 3/4 | 13 min | 4 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (8 min)
+- Last 5 plans: 01-01 (8 min), 01-02 (2 min), 01-03 (3 min)
 - Trend: -
 
 *Updated after each plan completion*
@@ -49,6 +49,11 @@ Recent decisions affecting current work:
 - [01-01] Tailwind CSS v3 (not v4) — plan specifies tailwind.config.js pattern; v4 has CSS-first config incompatible
 - [01-01] import.meta.glob uses query: '?raw' with import: 'default' and eager: true (Vite 5 current API, not deprecated as: 'raw')
 - [01-01] Two-layer token architecture: SHARED_TOKENS merged with theme.tokens at render/copy time
+- [01-02] sandbox="allow-same-origin" only on BlockPreview iframe — no allow-scripts, blocks never execute JS
+- [01-02] Missing token warning strategy: console.warn + preserve original var() to keep output visible while flagging authoring errors
+- [01-02] Copy handler builds HTML synchronously before async copyToClipboard() — required for clipboard API gesture timing
+- [Phase 01-03]: Token definitions on outermost wrapper div as inline CSS custom properties — keeps blocks self-contained for iframe srcdoc isolation
+- [Phase 01-03]: font-size, font-weight, margin-bottom, and emphasis colors stay hardcoded in blocks — fixed design decisions not part of the theme token system
 
 ### Pending Todos
 
@@ -63,5 +68,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 01-01-PLAN.md — Vite scaffold, token system, block pipeline, Confluence CSS docs
+Stopped at: Completed 01-03-PLAN.md — 3 blocks tokenized with CSS var() system (card-v3-technology-team, footer-two-column-cards, how-it-works-steps)
 Resume file: None
