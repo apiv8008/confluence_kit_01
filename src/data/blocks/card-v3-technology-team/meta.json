@@ -1,0 +1,13 @@
+{
+  "name": "Card V3 -- Technology Team",
+  "slug": "card-v3-technology-team",
+  "category": "cards",
+  "tags": ["card", "team", "sectioned", "lists", "accent-bar"],
+  "description": "A polished card with a top accent bar, sectioned list groups, and a closing italic callout. Ideal for team briefings and structured update content.",
+  "bestFor": "Team pages, event announcements, project kick-offs",
+  "keywords": ["card", "technology", "team", "bug week", "sectioned", "lists", "accent"],
+  "compatibleThemes": ["navy", "green", "slate"],
+  "dateAdded": "2026-02-19",
+  "confluenceCaveats": "Gradient background works on modern Confluence Server 7.x+. Test at narrow page widths.",
+  "usageNotes": "Replace the title, subtitle, section headings, and list items. Keep 3-5 items per section for visual balance. The closing italic line works best as a motivating tagline."
+}
