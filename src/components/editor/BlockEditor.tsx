@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import type { Block, TokenMap } from '../../types/block';
 import { SHARED_TOKENS } from '../../data/tokens/shared';
 import { buildConfluenceHtml, copyToClipboard } from '../../lib/clipboard';
@@ -15,7 +15,6 @@ function buildEditablePreview(html: string, themeTokens: TokenMap): string {
   const merged = { ...SHARED_TOKENS, ...themeTokens };
   const tokenCss = buildTokenCss(merged);
 
-  // Inject a script that makes text elements editable and sends changes back
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,66 +41,127 @@ body {
   outline-offset: 2px;
   border-radius: 3px;
 }
-[data-editable-placeholder]::before {
-  content: attr(data-editable-placeholder);
-  color: #9ca3af;
-  font-style: italic;
-}
 </style>
 </head>
 <body>
 ${html}
 <script>
 (function() {
-  // Make text-containing elements editable
-  const textTags = ['H1','H2','H3','H4','H5','H6','P','SPAN','LI','TD','TH','LABEL','STRONG','EM','B','I','A','BLOCKQUOTE'];
-  const skipParents = new Set();
+  var textTags = ['H1','H2','H3','H4','H5','H6','P','SPAN','LI','TD','TH','LABEL','STRONG','EM','B','I','A','BLOCKQUOTE'];
 
   function isTextNode(el) {
-    // Has direct text content (not just child elements)
-    for (const child of el.childNodes) {
-      if (child.nodeType === 3 && child.textContent.trim().length > 0) return true;
+    for (var i = 0; i < el.childNodes.length; i++) {
+      if (el.childNodes[i].nodeType === 3 && el.childNodes[i].textContent.trim().length > 0) return true;
     }
     return false;
   }
 
-  function makeEditable(root) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
-    const editables = [];
-    let node;
-    while (node = walker.nextNode()) {
-      if (textTags.includes(node.tagName) && isTextNode(node) && !skipParents.has(node.parentElement)) {
-        editables.push(node);
-      }
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
+  var editables = [];
+  var node;
+  while (node = walker.nextNode()) {
+    if (textTags.indexOf(node.tagName) >= 0 && isTextNode(node)) {
+      editables.push(node);
     }
-
-    editables.forEach((el, i) => {
-      el.setAttribute('contenteditable', 'true');
-      el.setAttribute('data-editable', i.toString());
-      el.style.minHeight = '1em';
-    });
   }
 
-  makeEditable(document.body);
+  editables.forEach(function(el, i) {
+    el.setAttribute('contenteditable', 'true');
+    el.setAttribute('data-editable', i.toString());
+    el.style.minHeight = '1em';
+  });
 
-  // Notify parent of changes
   document.body.addEventListener('input', function() {
-    // Remove contenteditable and data attributes for export
-    const clone = document.body.cloneNode(true);
+    var clone = document.body.cloneNode(true);
     clone.querySelectorAll('[data-editable]').forEach(function(el) {
       el.removeAttribute('contenteditable');
       el.removeAttribute('data-editable');
       el.style.removeProperty('min-height');
     });
-    // Remove the script tag
     clone.querySelectorAll('script').forEach(function(s) { s.remove(); });
     window.parent.postMessage({ type: 'html-update', html: clone.innerHTML }, '*');
   });
 
-  // Send initial editable count
+  // Listen for format commands from parent toolbar
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'format') {
+      var cmd = e.data.command;
+      var val = e.data.value;
+      if (cmd === 'bold') document.execCommand('bold', false);
+      else if (cmd === 'italic') document.execCommand('italic', false);
+      else if (cmd === 'underline') document.execCommand('underline', false);
+      else if (cmd === 'color') {
+        var sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+          var range = sel.getRangeAt(0);
+          var span = document.createElement('span');
+          span.style.color = val;
+          range.surroundContents(span);
+        }
+      }
+      else if (cmd === 'fontSize') {
+        var sel2 = window.getSelection();
+        if (sel2 && sel2.rangeCount > 0 && !sel2.isCollapsed) {
+          var range2 = sel2.getRangeAt(0);
+          var span2 = document.createElement('span');
+          span2.style.fontSize = val;
+          range2.surroundContents(span2);
+        }
+      }
+      else if (cmd === 'insertParagraph') {
+        var p = document.createElement('p');
+        p.style.margin = '12px 0';
+        p.textContent = 'New paragraph';
+        p.setAttribute('contenteditable', 'true');
+        p.setAttribute('data-editable', 'new');
+        p.style.minHeight = '1em';
+        var sel3 = window.getSelection();
+        if (sel3 && sel3.rangeCount > 0) {
+          var range3 = sel3.getRangeAt(0);
+          var container = range3.commonAncestorContainer;
+          while (container && container.parentElement !== document.body) container = container.parentElement;
+          if (container && container.parentElement === document.body) {
+            container.parentElement.insertBefore(p, container.nextSibling);
+          } else {
+            document.body.appendChild(p);
+          }
+        } else {
+          document.body.appendChild(p);
+        }
+      }
+      else if (cmd === 'insertImage') {
+        var img = document.createElement('img');
+        img.src = val;
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+        img.style.borderRadius = '8px';
+        img.style.margin = '12px 0';
+        var sel4 = window.getSelection();
+        if (sel4 && sel4.rangeCount > 0) {
+          var range4 = sel4.getRangeAt(0);
+          range4.insertNode(img);
+        } else {
+          document.body.appendChild(img);
+        }
+      }
+
+      // After any formatting, notify parent of changes
+      setTimeout(function() {
+        var clone2 = document.body.cloneNode(true);
+        clone2.querySelectorAll('[data-editable]').forEach(function(el2) {
+          el2.removeAttribute('contenteditable');
+          el2.removeAttribute('data-editable');
+          el2.style.removeProperty('min-height');
+        });
+        clone2.querySelectorAll('script').forEach(function(s2) { s2.remove(); });
+        window.parent.postMessage({ type: 'html-update', html: clone2.innerHTML }, '*');
+      }, 50);
+    }
+  });
+
   window.parent.postMessage({
     type: 'editor-ready',
-    editableCount: document.querySelectorAll('[data-editable]').length
+    editableCount: editables.length
   }, '*');
 })();
 </script>
@@ -109,20 +169,17 @@ ${html}
 </html>`;
 }
 
+export { buildEditablePreview };
+
 export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEditorProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [editedHtml, setEditedHtml] = useState(block.html);
-  const [editableCount, setEditableCount] = useState(0);
+  const [editableCount, setEditableCount] = useState(-1); // -1 = loading
   const [copied, setCopied] = useState(false);
   const [iframeHeight, setIframeHeight] = useState(500);
+  const [resetKey, setResetKey] = useState(0);
 
-  const srcdoc = buildEditablePreview(editedHtml === block.html ? block.html : editedHtml, themeTokens);
-
-  // Only rebuild srcdoc from original block html + theme (not from edits — edits happen inside iframe)
-  const initialSrcdoc = useCallback(
-    () => buildEditablePreview(block.html, themeTokens),
-    [block.html, themeTokens]
-  );
+  const srcdoc = buildEditablePreview(editedHtml, themeTokens);
 
   useEffect(() => {
     function handleMessage(e: MessageEvent) {
@@ -131,7 +188,6 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
       }
       if (e.data?.type === 'editor-ready') {
         setEditableCount(e.data.editableCount);
-        // Auto-resize
         const iframe = iframeRef.current;
         if (iframe?.contentDocument?.body) {
           const h = iframe.contentDocument.body.scrollHeight + 32;
@@ -143,7 +199,6 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
     return () => window.removeEventListener('message', handleMessage);
   }, []);
 
-  // Auto-resize on load
   function handleIframeLoad() {
     const iframe = iframeRef.current;
     if (iframe?.contentDocument?.body) {
@@ -164,11 +219,12 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
 
   function handleReset() {
     setEditedHtml(block.html);
-    // Force iframe re-render by updating key
-    const iframe = iframeRef.current;
-    if (iframe) {
-      iframe.srcdoc = initialSrcdoc();
-    }
+    setEditableCount(-1);
+    setResetKey((k) => k + 1); // Force iframe re-mount
+  }
+
+  function sendFormat(command: string, value?: string) {
+    iframeRef.current?.contentWindow?.postMessage({ type: 'format', command, value }, '*');
   }
 
   const isModified = editedHtml !== block.html;
@@ -179,20 +235,56 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-shrink-0">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
-              {block.name}
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-900">{block.name}</h2>
             <p className="text-xs text-gray-400 mt-0.5">
-              Click on any text to edit it directly — {editableCount} editable areas
+              {editableCount < 0 ? 'Loading editor...' : `Click on any text to edit — ${editableCount} editable areas`}
               {isModified && <span className="text-blue-500 ml-2">Modified</span>}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
-            aria-label="Close"
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl leading-none" aria-label="Close">&times;</button>
+        </div>
+
+        {/* Toolbar */}
+        <div className="px-6 py-2 border-b border-gray-100 flex items-center gap-1 flex-shrink-0 bg-gray-50">
+          <button onClick={() => sendFormat('bold')} className="px-2 py-1 text-xs font-bold text-gray-600 hover:bg-gray-200 rounded" title="Bold">B</button>
+          <button onClick={() => sendFormat('italic')} className="px-2 py-1 text-xs italic text-gray-600 hover:bg-gray-200 rounded" title="Italic">I</button>
+          <button onClick={() => sendFormat('underline')} className="px-2 py-1 text-xs underline text-gray-600 hover:bg-gray-200 rounded" title="Underline">U</button>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <label className="flex items-center gap-1 text-xs text-gray-500">
+            <span>Color</span>
+            <input
+              type="color"
+              defaultValue="#000000"
+              onChange={(e) => sendFormat('color', e.target.value)}
+              className="w-5 h-5 border border-gray-300 rounded cursor-pointer"
+            />
+          </label>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <select
+            defaultValue=""
+            onChange={(e) => { if (e.target.value) sendFormat('fontSize', e.target.value); e.target.value = ''; }}
+            className="text-xs border border-gray-200 rounded px-1.5 py-1 text-gray-600 bg-white"
           >
-            &times;
+            <option value="" disabled>Size</option>
+            <option value="12px">12px</option>
+            <option value="14px">14px</option>
+            <option value="16px">16px</option>
+            <option value="18px">18px</option>
+            <option value="20px">20px</option>
+            <option value="24px">24px</option>
+            <option value="32px">32px</option>
+          </select>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <button onClick={() => sendFormat('insertParagraph')} className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Add paragraph">+ Para</button>
+          <button
+            onClick={() => {
+              const url = prompt('Image URL:');
+              if (url) sendFormat('insertImage', url);
+            }}
+            className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded"
+            title="Insert image"
+          >
+            + Image
           </button>
         </div>
 
@@ -200,17 +292,13 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
         <div className="flex-1 overflow-auto bg-gray-50 p-6">
           <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
             <iframe
+              key={resetKey}
               ref={iframeRef}
               srcDoc={srcdoc}
               sandbox="allow-same-origin allow-scripts"
               title="Block editor"
               onLoad={handleIframeLoad}
-              style={{
-                border: 'none',
-                width: '100%',
-                height: `${iframeHeight}px`,
-                display: 'block',
-              }}
+              style={{ border: 'none', width: '100%', height: `${iframeHeight}px`, display: 'block' }}
             />
           </div>
         </div>
@@ -219,25 +307,14 @@ export function BlockEditor({ block, themeId, themeTokens, onClose }: BlockEdito
         <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2">
             {isModified && (
-              <button
-                onClick={handleReset}
-                className="text-xs px-3 py-1.5 text-gray-500 hover:text-gray-700 border border-gray-200 rounded-lg"
-              >
+              <button onClick={handleReset} className="text-xs px-3 py-1.5 text-gray-500 hover:text-gray-700 border border-gray-200 rounded-lg">
                 Reset to original
               </button>
             )}
           </div>
           <div className="flex items-center gap-3">
-            <button
-              onClick={onClose}
-              className="text-sm px-4 py-2 text-gray-500 hover:text-gray-700"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleCopy}
-              className="text-sm px-5 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium"
-            >
+            <button onClick={onClose} className="text-sm px-4 py-2 text-gray-500 hover:text-gray-700">Cancel</button>
+            <button onClick={handleCopy} className="text-sm px-5 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium">
               {copied ? 'Copied!' : 'Copy HTML'}
             </button>
           </div>

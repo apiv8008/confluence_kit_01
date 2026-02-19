@@ -10,18 +10,18 @@ import { Modal } from './components/ui/Modal';
 import { BlockEditor } from './components/editor/BlockEditor';
 import { PasteEditor } from './components/editor/PasteEditor';
 import { PageBuilder } from './components/builder/PageBuilder';
-import { buildConfluenceHtml } from './lib/clipboard';
+import { buildConfluenceHtml, copyToClipboard } from './lib/clipboard';
 
-const THEME_IDS = Object.keys(THEMES);
+const DEFAULT_THEME = 'green';
 
 type ViewMode = 'grid' | 'list';
 
 function App() {
   const allBlocks = loadBlocks();
 
-  const [selectedTheme, setSelectedTheme] = useState<string>(THEME_IDS[0]);
   const [sortMode, setSortMode] = useState<SortMode>('az');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Modals / editors
   const [previewBlock, setPreviewBlock] = useState<Block | null>(null);
@@ -29,6 +29,7 @@ function App() {
   const [editBlock, setEditBlock] = useState<Block | null>(null);
   const [showPasteEditor, setShowPasteEditor] = useState(false);
   const [showPageBuilder, setShowPageBuilder] = useState(false);
+  const [previewCopied, setPreviewCopied] = useState(false);
 
   // Categories
   const availableCategories = useMemo(
@@ -39,11 +40,24 @@ function App() {
     () => new Set(availableCategories)
   );
 
-  // Filter + sort
+  const themeTokens = THEMES[DEFAULT_THEME]?.tokens ?? {};
+
+  // Filter + sort + search
   const filteredBlocks = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
     let blocks = allBlocks.filter(
       (b) => selectedCategories.size === 0 || selectedCategories.has(b.category)
     );
+    if (q) {
+      blocks = blocks.filter(
+        (b) =>
+          b.name.toLowerCase().includes(q) ||
+          b.description.toLowerCase().includes(q) ||
+          b.bestFor.toLowerCase().includes(q) ||
+          b.tags.some((t) => t.toLowerCase().includes(q)) ||
+          b.keywords.some((k) => k.toLowerCase().includes(q))
+      );
+    }
     if (sortMode === 'az') {
       blocks = [...blocks].sort((a, b) => a.name.localeCompare(b.name));
     } else {
@@ -52,15 +66,24 @@ function App() {
       );
     }
     return blocks;
-  }, [allBlocks, selectedCategories, sortMode]);
+  }, [allBlocks, selectedCategories, sortMode, searchQuery]);
 
-  const themeTokens = THEMES[selectedTheme]?.tokens ?? {};
+  function handlePreviewCopy() {
+    if (!previewBlock) return;
+    const resolved = buildConfluenceHtml(previewBlock.html, DEFAULT_THEME);
+    copyToClipboard(resolved).then((r) => {
+      if (r.success) {
+        setPreviewCopied(true);
+        setTimeout(() => setPreviewCopied(false), 2000);
+      }
+    });
+  }
 
   // Page builder takes over the whole screen
   if (showPageBuilder) {
     return (
       <PageBuilder
-        themeId={selectedTheme}
+        themeId={DEFAULT_THEME}
         themeTokens={themeTokens}
         onClose={() => setShowPageBuilder(false)}
       />
@@ -82,8 +105,7 @@ function App() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
-              {/* Action buttons */}
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowPasteEditor(true)}
                 className="text-xs px-3 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg hover:border-gray-300 font-medium"
@@ -92,28 +114,10 @@ function App() {
               </button>
               <button
                 onClick={() => setShowPageBuilder(true)}
-                className="text-xs px-3 py-1.5 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium"
+                className="text-xs px-3 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg hover:border-gray-300 font-medium"
               >
                 Page Builder
               </button>
-
-              {/* Theme selector */}
-              <div className="flex items-center gap-1 ml-2 pl-3 border-l border-gray-200">
-                <span className="text-xs text-gray-400 mr-1">Theme</span>
-                {THEME_IDS.map((id) => (
-                  <button
-                    key={id}
-                    onClick={() => setSelectedTheme(id)}
-                    className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
-                      selectedTheme === id
-                        ? 'bg-gray-900 text-white border-gray-900'
-                        : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
-                    }`}
-                  >
-                    {THEMES[id].name}
-                  </button>
-                ))}
-              </div>
             </div>
           </div>
         </div>
@@ -122,12 +126,41 @@ function App() {
       {/* Toolbar */}
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
-          <CategoryFilter
-            selected={selectedCategories}
-            available={availableCategories}
-            onChange={setSelectedCategories}
-          />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            {/* Search */}
+            <div className="relative w-48">
+              <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search blocks..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full text-xs pl-8 pr-7 py-1.5 border border-gray-200 rounded-lg focus:outline-none focus:border-gray-400 text-gray-700 placeholder-gray-400"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              )}
+            </div>
+
+            <CategoryFilter
+              selected={selectedCategories}
+              available={availableCategories}
+              onChange={setSelectedCategories}
+            />
+          </div>
+          <div className="flex items-center gap-3 flex-shrink-0">
+            {searchQuery && (
+              <span className="text-xs text-gray-400">{filteredBlocks.length} results</span>
+            )}
             <SortControls mode={sortMode} onChange={setSortMode} />
             {/* View toggle */}
             <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5">
@@ -171,12 +204,14 @@ function App() {
       <main className="max-w-6xl mx-auto px-6 py-6">
         {filteredBlocks.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-gray-400 text-sm">No blocks match the current filters.</p>
+            <p className="text-gray-400 text-sm">
+              {searchQuery ? `No blocks match "${searchQuery}".` : 'No blocks match the current filters.'}
+            </p>
             <button
-              onClick={() => setSelectedCategories(new Set(availableCategories))}
+              onClick={() => { setSelectedCategories(new Set(availableCategories)); setSearchQuery(''); }}
               className="mt-3 text-xs text-gray-500 underline hover:text-gray-700"
             >
-              Show all blocks
+              Clear filters
             </button>
           </div>
         ) : viewMode === 'grid' ? (
@@ -185,7 +220,7 @@ function App() {
               <BlockCard
                 key={block.slug}
                 block={block}
-                themeId={selectedTheme}
+                themeId={DEFAULT_THEME}
                 themeTokens={themeTokens}
                 view="grid"
                 onPreview={setPreviewBlock}
@@ -200,7 +235,7 @@ function App() {
               <BlockCard
                 key={block.slug}
                 block={block}
-                themeId={selectedTheme}
+                themeId={DEFAULT_THEME}
                 themeTokens={themeTokens}
                 view="list"
                 onPreview={setPreviewBlock}
@@ -212,20 +247,37 @@ function App() {
         )}
       </main>
 
-      {/* Full preview modal */}
+      {/* Full preview modal — now with Copy button */}
       {previewBlock && (
         <Modal
           isOpen={true}
-          onClose={() => setPreviewBlock(null)}
+          onClose={() => { setPreviewBlock(null); setPreviewCopied(false); }}
           title={previewBlock.name}
         >
           <div className="p-2">
             <BlockPreview
-              key={`preview-${previewBlock.slug}-${selectedTheme}`}
+              key={`preview-${previewBlock.slug}`}
               html={previewBlock.html}
               themeTokens={themeTokens}
               autoHeight
             />
+          </div>
+          <div className="px-6 py-3 border-t border-gray-100 flex items-center justify-between">
+            <p className="text-xs text-gray-400">{previewBlock.bestFor}</p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => { setPreviewBlock(null); setEditBlock(previewBlock); }}
+                className="text-xs px-3 py-1.5 bg-white border border-gray-200 text-gray-600 rounded-lg hover:border-gray-300 font-medium"
+              >
+                Edit & Copy
+              </button>
+              <button
+                onClick={handlePreviewCopy}
+                className="text-xs px-3 py-1.5 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium"
+              >
+                {previewCopied ? 'Copied!' : 'Copy HTML'}
+              </button>
+            </div>
           </div>
         </Modal>
       )}
@@ -244,7 +296,7 @@ function App() {
               </span>
             </div>
             <pre className="text-xs text-gray-700 bg-gray-50 p-4 rounded-lg overflow-x-auto leading-relaxed whitespace-pre-wrap break-all border border-gray-200">
-              {buildConfluenceHtml(htmlBlock.html, selectedTheme)}
+              {buildConfluenceHtml(htmlBlock.html, DEFAULT_THEME)}
             </pre>
           </div>
         </Modal>
@@ -254,7 +306,7 @@ function App() {
       {editBlock && (
         <BlockEditor
           block={editBlock}
-          themeId={selectedTheme}
+          themeId={DEFAULT_THEME}
           themeTokens={themeTokens}
           onClose={() => setEditBlock(null)}
         />

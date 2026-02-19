@@ -54,7 +54,7 @@ export function CategoryFilter({ selected, available, onChange }: CategoryFilter
           onClick={() => toggle(cat.id)}
           className={`text-xs px-2.5 py-1 rounded-full border font-medium transition-colors ${
             selected.has(cat.id)
-              ? 'bg-gray-800 text-white border-gray-800'
+              ? 'bg-gray-900 text-white border-gray-900'
               : 'bg-white text-gray-500 border-gray-300 hover:border-gray-400'
           }`}
         >
