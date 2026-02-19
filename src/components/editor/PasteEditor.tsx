@@ -75,6 +75,75 @@ ${html}
     window.parent.postMessage({ type: 'paste-html-update', html: clone.innerHTML }, '*');
   });
 
+  // Listen for format commands from parent toolbar
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'format') {
+      var cmd = e.data.command;
+      var val = e.data.value;
+      if (cmd === 'bold') document.execCommand('bold', false);
+      else if (cmd === 'italic') document.execCommand('italic', false);
+      else if (cmd === 'underline') document.execCommand('underline', false);
+      else if (cmd === 'color') {
+        var sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+          var range = sel.getRangeAt(0);
+          var span = document.createElement('span');
+          span.style.color = val;
+          range.surroundContents(span);
+        }
+      }
+      else if (cmd === 'fontSize') {
+        var sel2 = window.getSelection();
+        if (sel2 && sel2.rangeCount > 0 && !sel2.isCollapsed) {
+          var range2 = sel2.getRangeAt(0);
+          var span2 = document.createElement('span');
+          span2.style.fontSize = val;
+          range2.surroundContents(span2);
+        }
+      }
+      else if (cmd === 'insertParagraph') {
+        var p = document.createElement('p');
+        p.style.margin = '12px 0';
+        p.textContent = 'New paragraph';
+        p.setAttribute('contenteditable', 'true');
+        p.setAttribute('data-editable', 'new');
+        p.style.minHeight = '1em';
+        var sel3 = window.getSelection();
+        if (sel3 && sel3.rangeCount > 0) {
+          var range3 = sel3.getRangeAt(0);
+          var container = range3.commonAncestorContainer;
+          while (container && container.parentElement !== document.body) container = container.parentElement;
+          if (container && container.parentElement === document.body) {
+            container.parentElement.insertBefore(p, container.nextSibling);
+          } else { document.body.appendChild(p); }
+        } else { document.body.appendChild(p); }
+      }
+      else if (cmd === 'insertImage') {
+        var img = document.createElement('img');
+        img.src = val;
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+        img.style.borderRadius = '8px';
+        img.style.margin = '12px 0';
+        var sel4 = window.getSelection();
+        if (sel4 && sel4.rangeCount > 0) {
+          sel4.getRangeAt(0).insertNode(img);
+        } else { document.body.appendChild(img); }
+      }
+
+      setTimeout(function() {
+        var clone2 = document.body.cloneNode(true);
+        clone2.querySelectorAll('[data-editable]').forEach(function(el2) {
+          el2.removeAttribute('contenteditable');
+          el2.removeAttribute('data-editable');
+          el2.style.removeProperty('min-height');
+        });
+        clone2.querySelectorAll('script').forEach(function(s2) { s2.remove(); });
+        window.parent.postMessage({ type: 'paste-html-update', html: clone2.innerHTML }, '*');
+      }, 50);
+    }
+  });
+
   window.parent.postMessage({ type: 'paste-editor-ready', editableCount: count }, '*');
 })();
 </script>
@@ -118,6 +187,10 @@ export function PasteEditor({ onClose }: PasteEditorProps) {
     if (!rawHtml.trim()) return;
     setEditedHtml(rawHtml);
     setMode('edit');
+  }
+
+  function sendFormat(command: string, value?: string) {
+    iframeRef.current?.contentWindow?.postMessage({ type: 'format', command, value }, '*');
   }
 
   function handleCopy() {
@@ -180,6 +253,50 @@ export function PasteEditor({ onClose }: PasteEditorProps) {
             </p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+        </div>
+
+        {/* Toolbar */}
+        <div className="px-6 py-2 border-b border-gray-100 flex items-center gap-1 flex-shrink-0 bg-gray-50">
+          <button onClick={() => sendFormat('bold')} className="px-2 py-1 text-xs font-bold text-gray-600 hover:bg-gray-200 rounded" title="Bold">B</button>
+          <button onClick={() => sendFormat('italic')} className="px-2 py-1 text-xs italic text-gray-600 hover:bg-gray-200 rounded" title="Italic">I</button>
+          <button onClick={() => sendFormat('underline')} className="px-2 py-1 text-xs underline text-gray-600 hover:bg-gray-200 rounded" title="Underline">U</button>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <label className="flex items-center gap-1 text-xs text-gray-500">
+            <span>Color</span>
+            <input
+              type="color"
+              defaultValue="#000000"
+              onChange={(e) => sendFormat('color', e.target.value)}
+              className="w-5 h-5 border border-gray-300 rounded cursor-pointer"
+            />
+          </label>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <select
+            defaultValue=""
+            onChange={(e) => { if (e.target.value) sendFormat('fontSize', e.target.value); e.target.value = ''; }}
+            className="text-xs border border-gray-200 rounded px-1.5 py-1 text-gray-600 bg-white"
+          >
+            <option value="" disabled>Size</option>
+            <option value="12px">12px</option>
+            <option value="14px">14px</option>
+            <option value="16px">16px</option>
+            <option value="18px">18px</option>
+            <option value="20px">20px</option>
+            <option value="24px">24px</option>
+            <option value="32px">32px</option>
+          </select>
+          <div className="w-px h-4 bg-gray-300 mx-1" />
+          <button onClick={() => sendFormat('insertParagraph')} className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded" title="Add paragraph">+ Para</button>
+          <button
+            onClick={() => {
+              const url = prompt('Image URL:');
+              if (url) sendFormat('insertImage', url);
+            }}
+            className="px-2 py-1 text-xs text-gray-600 hover:bg-gray-200 rounded"
+            title="Insert image"
+          >
+            + Image
+          </button>
         </div>
 
         <div className="flex-1 overflow-auto bg-gray-50 p-6">
