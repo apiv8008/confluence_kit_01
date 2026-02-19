@@ -3,6 +3,7 @@ import { loadBlocks } from './data';
 import { BlockPreview } from './components/preview/BlockPreview';
 import { buildConfluenceHtml, copyToClipboard } from './lib/clipboard';
 import { THEMES } from './data/tokens/themes';
+import { Modal } from './components/ui/Modal';
 
 const THEME_IDS = Object.keys(THEMES);
 
@@ -30,7 +31,8 @@ function App() {
   const blocks = loadBlocks();
   const [selectedTheme, setSelectedTheme] = useState<string>(THEME_IDS[0]);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
-  const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
+  const [htmlModalOpen, setHtmlModalOpen] = useState(false);
+  const [htmlModalContent, setHtmlModalContent] = useState({ blockName: '', html: '' });
 
   function handleCopy(blockHtml: string, slug: string) {
     // IMPORTANT: build HTML synchronously before calling copyToClipboard (gesture timing)
@@ -45,8 +47,9 @@ function App() {
     });
   }
 
-  function toggleExpanded(slug: string) {
-    setExpandedSlug((prev) => (prev === slug ? null : slug));
+  function showHtmlModal(blockName: string, html: string) {
+    setHtmlModalContent({ blockName, html });
+    setHtmlModalOpen(true);
   }
 
   return (
@@ -131,7 +134,6 @@ function App() {
         <div className="space-y-8">
           {blocks.map((block) => {
             const { safe } = checkCssSafety(block.html);
-            const isExpanded = expandedSlug === block.slug;
             const isCompatible = block.compatibleThemes?.includes(selectedTheme) ?? true;
             const resolvedHtml = buildConfluenceHtml(block.html, selectedTheme);
 
@@ -163,10 +165,10 @@ function App() {
 
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <button
-                      onClick={() => toggleExpanded(block.slug)}
+                      onClick={() => showHtmlModal(block.name, resolvedHtml)}
                       className="text-xs px-2.5 py-1.5 bg-white border border-gray-300 text-gray-600 rounded-lg hover:border-gray-400 hover:text-gray-800"
                     >
-                      {isExpanded ? 'Hide HTML' : 'Show HTML'}
+                      Show HTML
                     </button>
                     <button
                       onClick={() => handleCopy(block.html, block.slug)}
@@ -198,35 +200,40 @@ function App() {
 
                 {/* iframe preview */}
                 <BlockPreview
+                  key={`${block.slug}-${selectedTheme}`}
                   html={block.html}
                   themeTokens={THEMES[selectedTheme]?.tokens}
                   autoHeight
                 />
-
-                {/* Resolved HTML source (expandable) */}
-                {isExpanded && (
-                  <div className="border-t border-gray-200">
-                    <div className="px-4 py-2 bg-gray-100 border-b border-gray-200 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                        Resolved HTML (no var() remaining)
-                      </span>
-                      <span className="text-xs text-gray-400">
-                        {resolvedHtml.includes('var(--')
-                          ? '⚠ unresolved var() found'
-                          : '✓ all vars resolved'}
-                      </span>
-                    </div>
-                    <pre className="text-xs text-gray-700 bg-gray-50 p-4 overflow-x-auto leading-relaxed whitespace-pre-wrap break-all">
-                      {resolvedHtml}
-                    </pre>
-                  </div>
-                )}
 
               </div>
             );
           })}
         </div>
       )}
+
+      {/* HTML Modal */}
+      <Modal
+        isOpen={htmlModalOpen}
+        onClose={() => setHtmlModalOpen(false)}
+        title={`${htmlModalContent.blockName} — Resolved HTML`}
+      >
+        <div className="px-6 py-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+              Resolved HTML (no var() remaining)
+            </span>
+            <span className="text-xs text-gray-400">
+              {htmlModalContent.html.includes('var(--')
+                ? '⚠ unresolved var() found'
+                : '✓ all vars resolved'}
+            </span>
+          </div>
+          <pre className="text-xs text-gray-700 bg-gray-50 p-4 rounded-lg overflow-x-auto leading-relaxed whitespace-pre-wrap break-all border border-gray-200">
+            {htmlModalContent.html}
+          </pre>
+        </div>
+      </Modal>
 
     </div>
   );
