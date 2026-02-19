@@ -12,7 +12,7 @@ Six phases that build the Confluence Kit from the ground up. Phase 1 establishes
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - Iframe isolation, token system, clipboard pipeline, and Confluence validation proven with placeholder blocks
+- [x] **Phase 1: Foundation** - Iframe isolation, token system, clipboard pipeline, and Confluence validation proven with placeholder blocks
 - [ ] **Phase 2: Gallery** - Browsable block gallery with category filter, sort, and scaled iframe thumbnails
 - [ ] **Phase 3: Block Authoring** - All 10-12 production blocks authored, slot-marked, and Confluence-validated
 - [ ] **Phase 4: Block Drawer + Copy Actions** - Slide-in drawer with full preview and all three copy variants
@@ -34,10 +34,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 4 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Scaffold project, TypeScript types, token system, data pipeline, CSS safety docs
-- [ ] 01-02-PLAN.md — iframe BlockPreview component, clipboard copy pipeline with var() resolution
-- [ ] 01-03-PLAN.md — Refactor 3 existing blocks (Card V3, Footer, Steps) with CSS variable tokens
-- [ ] 01-04-PLAN.md — Create 2 new blocks (Callout, CTA Banner), integration validation, visual checkpoint
+- [x] 01-01-PLAN.md — Scaffold project, TypeScript types, token system, data pipeline, CSS safety docs
+- [x] 01-02-PLAN.md — iframe BlockPreview component, clipboard copy pipeline with var() resolution
+- [x] 01-03-PLAN.md — Refactor 3 existing blocks (Card V3, Footer, Steps) with CSS variable tokens
+- [x] 01-04-PLAN.md — Create 2 new blocks (Callout, CTA Banner), integration validation, visual checkpoint
 
 ### Phase 2: Gallery
 **Goal**: Employees can browse all available blocks in a grid, see live rendered thumbnails, filter by category, and sort — giving them enough information to decide which block to explore further
@@ -107,7 +107,7 @@ Note: Phase 2 and Phase 3 can run in parallel once Phase 1 is complete.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/4 | Planning complete | - |
+| 1. Foundation | 4/4 | Complete | 2026-02-19 |
 | 2. Gallery | 0/? | Not started | - |
 | 3. Block Authoring | 0/? | Not started | - |
 | 4. Block Drawer + Copy Actions | 0/? | Not started | - |

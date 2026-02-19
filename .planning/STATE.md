@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-19)
 ## Current Position
 
 Phase: 1 of 6 (Foundation)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-02-19 — Plan 01-03 complete: 3 blocks tokenized with CSS var() system (card-v3, footer, steps)
+Plan: 4 of 4 in current phase
+Status: Complete
+Last activity: 2026-02-19 — Plan 01-04 complete: 5 blocks validated end-to-end with theme switching and integration page
 
-Progress: [███░░░░░░░] 12%
+Progress: [████░░░░░░] 16%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 4 min
-- Total execution time: 0.22 hours
+- Total plans completed: 4
+- Average duration: 8 min
+- Total execution time: 0.52 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 3/4 | 13 min | 4 min |
+| 01-foundation | 4/4 | 31 min | 8 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (8 min), 01-02 (2 min), 01-03 (3 min)
-- Trend: -
+- Last 5 plans: 01-01 (8 min), 01-02 (2 min), 01-03 (3 min), 01-04 (18 min)
+- Trend: +
 
 *Updated after each plan completion*
 
@@ -54,6 +54,10 @@ Recent decisions affecting current work:
 - [01-02] Copy handler builds HTML synchronously before async copyToClipboard() — required for clipboard API gesture timing
 - [Phase 01-03]: Token definitions on outermost wrapper div as inline CSS custom properties — keeps blocks self-contained for iframe srcdoc isolation
 - [Phase 01-03]: font-size, font-weight, margin-bottom, and emphasis colors stay hardcoded in blocks — fixed design decisions not part of the theme token system
+- [Phase 01-04]: Callout block works as both info and warning via theme switching — single HTML template, theme color conveys meaning
+- [Phase 01-04]: CTA button is a styled div (not button/a element) since Confluence strips interactive elements
+- [Phase 01-04]: Show HTML opens modal overlay instead of inline expansion to prevent scroll position loss
+- [Phase 01-04]: Theme switching forces BlockPreview re-render via key prop — simpler than deep object comparison
 
 ### Pending Todos
 
@@ -68,5 +72,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 01-03-PLAN.md — 3 blocks tokenized with CSS var() system (card-v3-technology-team, footer-two-column-cards, how-it-works-steps)
+Stopped at: Completed 01-04-PLAN.md — Phase 1 foundation complete with 5 blocks validated end-to-end
 Resume file: None
