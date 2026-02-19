@@ -44,7 +44,8 @@ Non-technical employees can build professional-looking Confluence pages in minut
 - **Page types built most often:** Process docs (how-tos, guides), project pages (initiatives, status, release notes), announcements (company/team news).
 - **Confluence HTML macro:** Blocks must be a single HTML snippet pasted into the HTML macro. Inline styles only, no scripts, no external assets. Some CSS features break in Confluence — blocks must be tested.
 - **Existing work:** User has some hand-crafted HTML blocks to use as starting templates. Remaining blocks designed from scratch.
-- **Brand:** EXANTE has brand colors/fonts — brand guide to be provided and incorporated into block design tokens.
+- **Brand:** EXANTE brand reference compiled in `.planning/BRAND.md`. Primary green `#085431`, teal accent `#0b7d5f`, navy `#1c3f5e`. Inter font. See BRAND.md for full token recommendations.
+- **Block design quality bar:** Blocks must look like they were designed by a senior Figma designer — not boring corporate templates. Subtle gradients, custom-styled elements, thoughtful details, strong visual craft. The existing example blocks in `data/blocks/examples/` set the quality standard.
 - **AI edit workflow:** Colleagues already use ChatGPT/Claude for text editing. The copy prompt feature protects HTML structure by instructing AI to only edit text within slot markers.
 
 ## Constraints
