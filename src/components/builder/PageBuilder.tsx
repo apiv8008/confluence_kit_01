@@ -6,6 +6,24 @@ import { buildConfluenceHtml, copyToClipboard } from '../../lib/clipboard';
 import { SHARED_TOKENS } from '../../data/tokens/shared';
 import { buildTokenCss } from '../../lib/html-utils';
 import { CATEGORY_LABELS } from '../gallery/BlockCard';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  useDroppable,
+  useDraggable,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+  arrayMove,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 // -- Data model --
 
@@ -29,12 +47,12 @@ interface PageBuilderProps {
   onClose: () => void;
 }
 
-const LAYOUT_OPTIONS: { value: LayoutType; label: string; cols: number; widths: string[] }[] = [
-  { value: '1-col', label: 'Full Width', cols: 1, widths: ['100%'] },
-  { value: '2-col-equal', label: '2 Columns (50/50)', cols: 2, widths: ['50%', '50%'] },
-  { value: '2-col-wide-left', label: '2 Columns (66/33)', cols: 2, widths: ['66%', '33%'] },
-  { value: '2-col-wide-right', label: '2 Columns (33/66)', cols: 2, widths: ['33%', '66%'] },
-  { value: '3-col-equal', label: '3 Columns (33/33/33)', cols: 3, widths: ['33%', '33%', '33%'] },
+const LAYOUT_OPTIONS: { value: LayoutType; label: string; cols: number }[] = [
+  { value: '1-col', label: 'Full Width', cols: 1 },
+  { value: '2-col-equal', label: '2 Columns (50/50)', cols: 2 },
+  { value: '2-col-wide-left', label: '2 Columns (66/33)', cols: 2 },
+  { value: '2-col-wide-right', label: '2 Columns (33/66)', cols: 2 },
+  { value: '3-col-equal', label: '3 Columns (33/33/33)', cols: 3 },
 ];
 
 function getLayoutConfig(layout: LayoutType) {
@@ -73,7 +91,6 @@ body { margin:0; padding:16px; font-family:-apple-system,BlinkMacSystemFont,'Seg
     window.parent.postMessage({type:'section-update',html:c.innerHTML},'*');
   });
 
-  // Listen for format commands
   window.addEventListener('message',function(e){
     if(e.data&&e.data.type==='format'){
       var cmd=e.data.command,val=e.data.value;
@@ -96,7 +113,157 @@ body { margin:0; padding:16px; font-family:-apple-system,BlinkMacSystemFont,'Seg
 </script></body></html>`;
 }
 
-// -- Component --
+// -- Draggable sidebar block --
+
+function DraggableSidebarBlock({ block, themeTokens }: { block: Block; themeTokens: TokenMap }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `sidebar:${block.slug}`,
+    data: { type: 'sidebar-block', block },
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      {...listeners}
+      {...attributes}
+      className={`p-2 rounded-lg border border-gray-200 hover:border-gray-300 hover:shadow-sm cursor-grab active:cursor-grabbing transition-all bg-white ${isDragging ? 'opacity-40' : ''}`}
+    >
+      <div className="flex items-center justify-between gap-1">
+        <span className="text-[11px] font-medium text-gray-800 truncate">{block.name}</span>
+        <span className="text-[9px] uppercase tracking-wider text-gray-400 flex-shrink-0">
+          {CATEGORY_LABELS[block.category] ?? block.category}
+        </span>
+      </div>
+      <div className="mt-1 rounded overflow-hidden border border-gray-100">
+        <BlockPreview key={`sb-${block.slug}`} html={block.html} themeTokens={themeTokens} scale={0.14} />
+      </div>
+    </div>
+  );
+}
+
+// -- Droppable column --
+
+function DroppableColumn({
+  rowId,
+  colIdx,
+  flexVal,
+  children,
+}: {
+  rowId: string;
+  colIdx: number;
+  flexVal: number;
+  children: React.ReactNode;
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `column:${rowId}:${colIdx}`,
+    data: { type: 'column', rowId, colIdx },
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ flex: flexVal }}
+      className={`bg-white min-h-[80px] p-2 transition-colors ${isOver ? 'bg-blue-50' : ''}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+// -- Droppable canvas (for creating new rows) --
+
+function DroppableCanvas({ children }: { children: React.ReactNode }) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: 'canvas',
+    data: { type: 'canvas' },
+  });
+
+  return (
+    <main
+      ref={setNodeRef}
+      className={`flex-1 overflow-y-auto p-6 transition-colors ${isOver ? 'bg-blue-50/30' : ''}`}
+    >
+      {children}
+    </main>
+  );
+}
+
+// -- Sortable row wrapper --
+
+function SortableRow({
+  row,
+  rowIdx,
+  totalRows,
+  children,
+  onMoveUp,
+  onMoveDown,
+  onRemove,
+  onChangeLayout,
+}: {
+  row: PageRow;
+  rowIdx: number;
+  totalRows: number;
+  children: React.ReactNode;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onRemove: () => void;
+  onChangeLayout: (layout: LayoutType) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: row.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      {/* Row toolbar */}
+      <div className="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          {/* Drag handle */}
+          <button
+            {...attributes}
+            {...listeners}
+            className="text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing px-1"
+            title="Drag to reorder"
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+              <circle cx="5" cy="3" r="1.5" /><circle cx="11" cy="3" r="1.5" />
+              <circle cx="5" cy="8" r="1.5" /><circle cx="11" cy="8" r="1.5" />
+              <circle cx="5" cy="13" r="1.5" /><circle cx="11" cy="13" r="1.5" />
+            </svg>
+          </button>
+          <select
+            value={row.layout}
+            onChange={(e) => onChangeLayout(e.target.value as LayoutType)}
+            className="text-xs border border-gray-200 rounded px-2 py-1 bg-white text-gray-600"
+          >
+            {LAYOUT_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex items-center gap-1">
+          <button onClick={onMoveUp} disabled={rowIdx === 0} className="text-xs px-1.5 py-1 text-gray-400 hover:text-gray-600 disabled:opacity-30">&uarr;</button>
+          <button onClick={onMoveDown} disabled={rowIdx === totalRows - 1} className="text-xs px-1.5 py-1 text-gray-400 hover:text-gray-600 disabled:opacity-30">&darr;</button>
+          <button onClick={onRemove} className="text-xs px-1.5 py-1 text-red-400 hover:text-red-600">&times;</button>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// -- Main component --
 
 export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps) {
   const allBlocks = loadBlocks();
@@ -106,6 +273,11 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
   const [showAddRow, setShowAddRow] = useState(false);
   const editIframeRefs = useRef<Map<string, HTMLIFrameElement>>(new Map());
   const [editHeights, setEditHeights] = useState<Record<string, number>>({});
+  const [activeDragBlock, setActiveDragBlock] = useState<Block | null>(null);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+  );
 
   // Listen for edits from any iframe
   useEffect(() => {
@@ -135,6 +307,62 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
   }, [editingBlockId]);
 
   const totalBlocks = rows.reduce((sum, row) => sum + row.columns.reduce((s, col) => s + col.length, 0), 0);
+  const rowIds = rows.map((r) => r.id);
+
+  // -- Drag handlers --
+
+  function handleDragStart(event: DragStartEvent) {
+    const { active } = event;
+    const id = String(active.id);
+    if (id.startsWith('sidebar:')) {
+      const data = active.data.current as { block: Block } | undefined;
+      if (data?.block) setActiveDragBlock(data.block);
+    }
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    setActiveDragBlock(null);
+    const { active, over } = event;
+    if (!over) return;
+
+    const activeId = String(active.id);
+    const overId = String(over.id);
+
+    // Sidebar block dropped onto column
+    if (activeId.startsWith('sidebar:') && overId.startsWith('column:')) {
+      const data = active.data.current as { block: Block } | undefined;
+      const overData = over.data.current as { rowId: string; colIdx: number } | undefined;
+      if (data?.block && overData) {
+        addBlockToColumn(data.block, overData.rowId, overData.colIdx);
+      }
+      return;
+    }
+
+    // Sidebar block dropped onto canvas (create new row)
+    if (activeId.startsWith('sidebar:') && overId === 'canvas') {
+      const data = active.data.current as { block: Block } | undefined;
+      if (data?.block) {
+        setRows((prev) => [
+          ...prev,
+          {
+            id: uid(),
+            layout: '1-col',
+            columns: [[{ id: uid(), block: data.block, editedHtml: null }]],
+          },
+        ]);
+      }
+      return;
+    }
+
+    // Row reordering (sortable)
+    if (!activeId.startsWith('sidebar:') && !activeId.startsWith('column:')) {
+      const oldIndex = rows.findIndex((r) => r.id === activeId);
+      const newIndex = rows.findIndex((r) => r.id === overId);
+      if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+        setRows((prev) => arrayMove(prev, oldIndex, newIndex));
+      }
+    }
+  }
 
   // -- Row operations --
 
@@ -154,9 +382,7 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
       const idx = prev.findIndex((r) => r.id === rowId);
       const newIdx = idx + dir;
       if (newIdx < 0 || newIdx >= prev.length) return prev;
-      const next = [...prev];
-      [next[idx], next[newIdx]] = [next[newIdx], next[idx]];
-      return next;
+      return arrayMove(prev, idx, newIdx);
     });
   }
 
@@ -165,7 +391,6 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
       prev.map((row) => {
         if (row.id !== rowId) return row;
         const config = getLayoutConfig(layout);
-        // Redistribute blocks into new column count
         const allBlocksFlat = row.columns.flat();
         const newColumns: BlockInColumn[][] = Array.from({ length: config.cols }, () => []);
         allBlocksFlat.forEach((b, i) => {
@@ -198,34 +423,6 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
         columns: row.columns.map((col) => col.filter((b) => b.id !== blockId)),
       }))
     );
-  }
-
-  // -- Drop handling --
-
-  function handleColumnDrop(e: React.DragEvent, rowId: string, colIdx: number) {
-    e.preventDefault();
-    e.stopPropagation();
-    const slug = e.dataTransfer.getData('text/plain');
-    const block = allBlocks.find((b) => b.slug === slug);
-    if (block) addBlockToColumn(block, rowId, colIdx);
-  }
-
-  function handleCanvasDrop(e: React.DragEvent) {
-    e.preventDefault();
-    const slug = e.dataTransfer.getData('text/plain');
-    const block = allBlocks.find((b) => b.slug === slug);
-    if (block) {
-      // Create a new 1-col row with this block
-      const rowId = uid();
-      setRows((prev) => [
-        ...prev,
-        {
-          id: rowId,
-          layout: '1-col',
-          columns: [[{ id: uid(), block, editedHtml: null }]],
-        },
-      ]);
-    }
   }
 
   // -- Format toolbar --
@@ -282,226 +479,206 @@ export function PageBuilder({ themeId, themeTokens, onClose }: PageBuilderProps)
   }, [totalBlocks, onClose]);
 
   return (
-    <div className="fixed inset-0 bg-gray-100 z-50 flex flex-col">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between flex-shrink-0">
-        <div className="flex items-center gap-4">
-          <button onClick={handleClose} className="text-sm text-gray-500 hover:text-gray-700">&larr; Back to Gallery</button>
-          <h1 className="text-sm font-semibold text-gray-900">Page Builder</h1>
-          <span className="text-xs text-gray-400">{totalBlocks} block{totalBlocks !== 1 ? 's' : ''} in {rows.length} row{rows.length !== 1 ? 's' : ''}</span>
-        </div>
-        <div className="flex items-center gap-3">
-          {totalBlocks > 0 && (
-            <button onClick={handleCopyAll} className="text-sm px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium">
-              {copied ? 'Copied!' : 'Copy All HTML'}
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Format toolbar — shown when editing */}
-      {editingBlockId && (
-        <div className="bg-white border-b border-gray-100 px-6 py-2 flex items-center gap-1 flex-shrink-0">
-          <span className="text-xs text-gray-400 mr-2">Format:</span>
-          <button onClick={() => sendFormat('bold')} className="px-2 py-1 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded">B</button>
-          <button onClick={() => sendFormat('italic')} className="px-2 py-1 text-xs italic text-gray-600 hover:bg-gray-100 rounded">I</button>
-          <button onClick={() => sendFormat('underline')} className="px-2 py-1 text-xs underline text-gray-600 hover:bg-gray-100 rounded">U</button>
-          <div className="w-px h-4 bg-gray-200 mx-1" />
-          <label className="flex items-center gap-1 text-xs text-gray-500">
-            Color
-            <input type="color" defaultValue="#000000" onChange={(e) => sendFormat('color', e.target.value)} className="w-5 h-5 border border-gray-300 rounded cursor-pointer" />
-          </label>
-          <div className="w-px h-4 bg-gray-200 mx-1" />
-          <select defaultValue="" onChange={(e) => { if (e.target.value) sendFormat('fontSize', e.target.value); e.target.value = ''; }} className="text-xs border border-gray-200 rounded px-1.5 py-1 text-gray-600 bg-white">
-            <option value="" disabled>Size</option>
-            <option value="12px">12</option>
-            <option value="14px">14</option>
-            <option value="16px">16</option>
-            <option value="20px">20</option>
-            <option value="24px">24</option>
-            <option value="32px">32</option>
-          </select>
-        </div>
-      )}
-
-      <div className="flex-1 flex overflow-hidden">
-        {/* Block picker sidebar */}
-        <aside className="w-56 bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0 p-3">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Blocks</p>
-          <div className="space-y-2">
-            {allBlocks.map((block) => (
-              <div
-                key={block.slug}
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData('text/plain', block.slug)}
-                className="p-2 rounded-lg border border-gray-200 hover:border-gray-300 hover:shadow-sm cursor-grab active:cursor-grabbing transition-all bg-white"
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-medium text-gray-800 truncate">{block.name}</span>
-                  <span className="text-[9px] uppercase tracking-wider text-gray-400 flex-shrink-0">
-                    {CATEGORY_LABELS[block.category] ?? block.category}
-                  </span>
-                </div>
-                <div className="mt-1 rounded overflow-hidden border border-gray-100">
-                  <BlockPreview key={`sb-${block.slug}`} html={block.html} themeTokens={themeTokens} scale={0.14} />
-                </div>
-              </div>
-            ))}
+    <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+      <div className="fixed inset-0 bg-gray-100 z-50 flex flex-col">
+        {/* Header */}
+        <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-4">
+            <button onClick={handleClose} className="text-sm text-gray-500 hover:text-gray-700">&larr; Back to Gallery</button>
+            <h1 className="text-sm font-semibold text-gray-900">Page Builder</h1>
+            <span className="text-xs text-gray-400">{totalBlocks} block{totalBlocks !== 1 ? 's' : ''} in {rows.length} row{rows.length !== 1 ? 's' : ''}</span>
           </div>
-        </aside>
+          <div className="flex items-center gap-3">
+            {totalBlocks > 0 && (
+              <button onClick={handleCopyAll} className="text-sm px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium">
+                {copied ? 'Copied!' : 'Copy All HTML'}
+              </button>
+            )}
+          </div>
+        </header>
 
-        {/* Canvas */}
-        <main
-          className="flex-1 overflow-y-auto p-6"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={handleCanvasDrop}
-        >
-          {rows.length === 0 && !showAddRow ? (
-            <div className="h-full flex items-center justify-center">
-              <div className="text-center">
-                <div className="text-5xl text-gray-200 mb-3">+</div>
-                <p className="text-gray-400 text-sm">Drag blocks from the sidebar, or</p>
-                <button
-                  onClick={() => setShowAddRow(true)}
-                  className="mt-3 text-xs px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium"
-                >
-                  Add a row
-                </button>
-              </div>
+        {/* Format toolbar — shown when editing */}
+        {editingBlockId && (
+          <div className="bg-white border-b border-gray-100 px-6 py-2 flex items-center gap-1 flex-shrink-0">
+            <span className="text-xs text-gray-400 mr-2">Format:</span>
+            <button onClick={() => sendFormat('bold')} className="px-2 py-1 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded">B</button>
+            <button onClick={() => sendFormat('italic')} className="px-2 py-1 text-xs italic text-gray-600 hover:bg-gray-100 rounded">I</button>
+            <button onClick={() => sendFormat('underline')} className="px-2 py-1 text-xs underline text-gray-600 hover:bg-gray-100 rounded">U</button>
+            <div className="w-px h-4 bg-gray-200 mx-1" />
+            <label className="flex items-center gap-1 text-xs text-gray-500">
+              Color
+              <input type="color" defaultValue="#000000" onChange={(e) => sendFormat('color', e.target.value)} className="w-5 h-5 border border-gray-300 rounded cursor-pointer" />
+            </label>
+            <div className="w-px h-4 bg-gray-200 mx-1" />
+            <select defaultValue="" onChange={(e) => { if (e.target.value) sendFormat('fontSize', e.target.value); e.target.value = ''; }} className="text-xs border border-gray-200 rounded px-1.5 py-1 text-gray-600 bg-white">
+              <option value="" disabled>Size</option>
+              <option value="12px">12</option>
+              <option value="14px">14</option>
+              <option value="16px">16</option>
+              <option value="20px">20</option>
+              <option value="24px">24</option>
+              <option value="32px">32</option>
+            </select>
+          </div>
+        )}
+
+        <div className="flex-1 flex overflow-hidden">
+          {/* Block picker sidebar */}
+          <aside className="w-56 bg-white border-r border-gray-200 overflow-y-auto flex-shrink-0 p-3">
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Blocks</p>
+            <div className="space-y-2">
+              {allBlocks.map((block) => (
+                <DraggableSidebarBlock key={block.slug} block={block} themeTokens={themeTokens} />
+              ))}
             </div>
-          ) : (
-            <div className="max-w-4xl mx-auto space-y-4">
-              {rows.map((row, rowIdx) => {
-                const config = getLayoutConfig(row.layout);
-                return (
-                  <div key={row.id} className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                    {/* Row toolbar */}
-                    <div className="px-3 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <select
-                          value={row.layout}
-                          onChange={(e) => changeLayout(row.id, e.target.value as LayoutType)}
-                          className="text-xs border border-gray-200 rounded px-2 py-1 bg-white text-gray-600"
-                        >
-                          {LAYOUT_OPTIONS.map((opt) => (
-                            <option key={opt.value} value={opt.value}>{opt.label}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button onClick={() => moveRow(row.id, -1)} disabled={rowIdx === 0} className="text-xs px-1.5 py-1 text-gray-400 hover:text-gray-600 disabled:opacity-30">&uarr;</button>
-                        <button onClick={() => moveRow(row.id, 1)} disabled={rowIdx === rows.length - 1} className="text-xs px-1.5 py-1 text-gray-400 hover:text-gray-600 disabled:opacity-30">&darr;</button>
-                        <button onClick={() => removeRow(row.id)} className="text-xs px-1.5 py-1 text-red-400 hover:text-red-600">&times;</button>
-                      </div>
-                    </div>
+          </aside>
 
-                    {/* Columns */}
-                    <div className={`flex ${config.cols > 1 ? 'gap-px bg-gray-100' : ''}`}>
-                      {row.columns.map((col, colIdx) => {
-                        const flexVal = row.layout === '2-col-wide-left' ? (colIdx === 0 ? 2 : 1)
-                          : row.layout === '2-col-wide-right' ? (colIdx === 0 ? 1 : 2) : 1;
-
-                        return (
-                          <div
-                            key={colIdx}
-                            style={{ flex: flexVal }}
-                            className="bg-white min-h-[80px] p-2"
-                            onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                            onDrop={(e) => handleColumnDrop(e, row.id, colIdx)}
-                          >
-                            {col.length === 0 ? (
-                              <div className="h-full min-h-[60px] border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center text-xs text-gray-400">
-                                Drop block here
-                              </div>
-                            ) : (
-                              <div className="space-y-2">
-                                {col.map((item) => {
-                                  const isEditing = editingBlockId === item.id;
-                                  return (
-                                    <div key={item.id} className={`border rounded-lg overflow-hidden ${isEditing ? 'border-blue-300 ring-1 ring-blue-100' : 'border-gray-200'}`}>
-                                      <div className="px-2 py-1 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
-                                        <span className="text-[10px] font-medium text-gray-500 truncate">{item.block.name}</span>
-                                        <div className="flex items-center gap-0.5">
-                                          <button
-                                            onClick={() => setEditingBlockId(isEditing ? null : item.id)}
-                                            className={`text-[10px] px-1.5 py-0.5 rounded ${isEditing ? 'bg-blue-100 text-blue-700' : 'text-gray-400 hover:text-gray-600'}`}
-                                          >
-                                            {isEditing ? 'Done' : 'Edit'}
-                                          </button>
-                                          <button onClick={() => removeBlock(item.id)} className="text-[10px] px-1 py-0.5 text-red-400 hover:text-red-600">&times;</button>
-                                        </div>
-                                      </div>
-
-                                      {isEditing ? (
-                                        <iframe
-                                          ref={(el) => {
-                                            if (el) editIframeRefs.current.set(item.id, el);
-                                            else editIframeRefs.current.delete(item.id);
-                                          }}
-                                          srcDoc={buildEditableSectionDoc(item.editedHtml ?? item.block.html, themeTokens)}
-                                          sandbox="allow-same-origin allow-scripts"
-                                          title="Section editor"
-                                          onLoad={() => {
-                                            const iframe = editIframeRefs.current.get(item.id);
-                                            if (iframe?.contentDocument?.body) {
-                                              setEditHeights((prev) => ({
-                                                ...prev,
-                                                [item.id]: Math.max(150, iframe.contentDocument!.body.scrollHeight + 32),
-                                              }));
-                                            }
-                                          }}
-                                          style={{ border: 'none', width: '100%', height: `${editHeights[item.id] ?? 300}px`, display: 'block' }}
-                                        />
-                                      ) : (
-                                        <BlockPreview
-                                          key={`cv-${item.id}`}
-                                          html={item.editedHtml ?? item.block.html}
-                                          themeTokens={themeTokens}
-                                          autoHeight
-                                        />
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Add row */}
-              {showAddRow ? (
-                <div className="bg-white rounded-xl border border-gray-200 p-4">
-                  <p className="text-xs font-medium text-gray-600 mb-3">Choose row layout:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {LAYOUT_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.value}
-                        onClick={() => addRow(opt.value)}
-                        className="text-xs px-3 py-2 border border-gray-200 rounded-lg hover:border-gray-400 hover:bg-gray-50 text-gray-600"
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                  <button onClick={() => setShowAddRow(false)} className="mt-2 text-xs text-gray-400 hover:text-gray-600">Cancel</button>
+          {/* Canvas */}
+          <DroppableCanvas>
+            {rows.length === 0 && !showAddRow ? (
+              <div className="h-full flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-5xl text-gray-200 mb-3">+</div>
+                  <p className="text-gray-400 text-sm">Drag blocks from the sidebar, or</p>
+                  <button
+                    onClick={() => setShowAddRow(true)}
+                    className="mt-3 text-xs px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-700 font-medium"
+                  >
+                    Add a row
+                  </button>
                 </div>
-              ) : (
-                <button
-                  onClick={() => setShowAddRow(true)}
-                  className="w-full border-2 border-dashed border-gray-200 rounded-xl py-4 text-center text-gray-400 text-xs hover:border-gray-300 hover:text-gray-500 transition-colors"
-                >
-                  + Add row
-                </button>
-              )}
-            </div>
-          )}
-        </main>
+              </div>
+            ) : (
+              <div className="max-w-4xl mx-auto space-y-4">
+                <SortableContext items={rowIds} strategy={verticalListSortingStrategy}>
+                  {rows.map((row, rowIdx) => {
+                    const config = getLayoutConfig(row.layout);
+                    return (
+                      <SortableRow
+                        key={row.id}
+                        row={row}
+                        rowIdx={rowIdx}
+                        totalRows={rows.length}
+                        onMoveUp={() => moveRow(row.id, -1)}
+                        onMoveDown={() => moveRow(row.id, 1)}
+                        onRemove={() => removeRow(row.id)}
+                        onChangeLayout={(layout) => changeLayout(row.id, layout)}
+                      >
+                        {/* Columns */}
+                        <div className={`flex ${config.cols > 1 ? 'gap-px bg-gray-100' : ''}`}>
+                          {row.columns.map((col, colIdx) => {
+                            const flexVal = row.layout === '2-col-wide-left' ? (colIdx === 0 ? 2 : 1)
+                              : row.layout === '2-col-wide-right' ? (colIdx === 0 ? 1 : 2) : 1;
+
+                            return (
+                              <DroppableColumn key={colIdx} rowId={row.id} colIdx={colIdx} flexVal={flexVal}>
+                                {col.length === 0 ? (
+                                  <div className="h-full min-h-[60px] border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center text-xs text-gray-400">
+                                    Drop block here
+                                  </div>
+                                ) : (
+                                  <div className="space-y-2">
+                                    {col.map((item) => {
+                                      const isEditing = editingBlockId === item.id;
+                                      return (
+                                        <div key={item.id} className={`border rounded-lg overflow-hidden ${isEditing ? 'border-blue-300 ring-1 ring-blue-100' : 'border-gray-200'}`}>
+                                          <div className="px-2 py-1 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+                                            <span className="text-[10px] font-medium text-gray-500 truncate">{item.block.name}</span>
+                                            <div className="flex items-center gap-0.5">
+                                              <button
+                                                onClick={() => setEditingBlockId(isEditing ? null : item.id)}
+                                                className={`text-[10px] px-1.5 py-0.5 rounded ${isEditing ? 'bg-blue-100 text-blue-700' : 'text-gray-400 hover:text-gray-600'}`}
+                                              >
+                                                {isEditing ? 'Done' : 'Edit'}
+                                              </button>
+                                              <button onClick={() => removeBlock(item.id)} className="text-[10px] px-1 py-0.5 text-red-400 hover:text-red-600">&times;</button>
+                                            </div>
+                                          </div>
+
+                                          {isEditing ? (
+                                            <iframe
+                                              ref={(el) => {
+                                                if (el) editIframeRefs.current.set(item.id, el);
+                                                else editIframeRefs.current.delete(item.id);
+                                              }}
+                                              srcDoc={buildEditableSectionDoc(item.editedHtml ?? item.block.html, themeTokens)}
+                                              sandbox="allow-same-origin allow-scripts"
+                                              title="Section editor"
+                                              onLoad={() => {
+                                                const iframe = editIframeRefs.current.get(item.id);
+                                                if (iframe?.contentDocument?.body) {
+                                                  setEditHeights((prev) => ({
+                                                    ...prev,
+                                                    [item.id]: Math.max(150, iframe.contentDocument!.body.scrollHeight + 32),
+                                                  }));
+                                                }
+                                              }}
+                                              style={{ border: 'none', width: '100%', height: `${editHeights[item.id] ?? 300}px`, display: 'block' }}
+                                            />
+                                          ) : (
+                                            <BlockPreview
+                                              key={`cv-${item.id}`}
+                                              html={item.editedHtml ?? item.block.html}
+                                              themeTokens={themeTokens}
+                                              autoHeight
+                                            />
+                                          )}
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </DroppableColumn>
+                            );
+                          })}
+                        </div>
+                      </SortableRow>
+                    );
+                  })}
+                </SortableContext>
+
+                {/* Add row */}
+                {showAddRow ? (
+                  <div className="bg-white rounded-xl border border-gray-200 p-4">
+                    <p className="text-xs font-medium text-gray-600 mb-3">Choose row layout:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {LAYOUT_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.value}
+                          onClick={() => addRow(opt.value)}
+                          className="text-xs px-3 py-2 border border-gray-200 rounded-lg hover:border-gray-400 hover:bg-gray-50 text-gray-600"
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <button onClick={() => setShowAddRow(false)} className="mt-2 text-xs text-gray-400 hover:text-gray-600">Cancel</button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setShowAddRow(true)}
+                    className="w-full border-2 border-dashed border-gray-200 rounded-xl py-4 text-center text-gray-400 text-xs hover:border-gray-300 hover:text-gray-500 transition-colors"
+                  >
+                    + Add row
+                  </button>
+                )}
+              </div>
+            )}
+          </DroppableCanvas>
+        </div>
       </div>
-    </div>
+
+      {/* Drag overlay — ghost preview while dragging from sidebar */}
+      <DragOverlay dropAnimation={null}>
+        {activeDragBlock && (
+          <div className="w-48 rounded-lg border border-blue-300 bg-white shadow-lg p-2 opacity-90">
+            <p className="text-[11px] font-medium text-gray-800 truncate mb-1">{activeDragBlock.name}</p>
+            <div className="rounded overflow-hidden border border-gray-100">
+              <BlockPreview html={activeDragBlock.html} themeTokens={themeTokens} scale={0.12} />
+            </div>
+          </div>
+        )}
+      </DragOverlay>
+    </DndContext>
   );
 }
